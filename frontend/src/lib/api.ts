@@ -6,14 +6,40 @@ import { supabase } from './supabase'
 import i18n from '../i18n'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const SLOW_REQUEST_THRESHOLD_MS = 3000
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 10000] as const
+
+export interface BackendStatus {
+  isWakingUp: boolean
+  coldStartError: boolean
+}
 
 let demoMode = false
 const demoListeners = new Set<() => void>()
+
+let nextRequestId = 1
+const wakingRequestIds = new Set<number>()
+let backendStatus: BackendStatus = { isWakingUp: false, coldStartError: false }
+const statusListeners = new Set<() => void>()
+let lastRetryAction: (() => Promise<unknown>) | null = null
 
 function setDemoMode(next: boolean) {
   if (demoMode === next) return
   demoMode = next
   demoListeners.forEach((listener) => listener())
+}
+
+function updateBackendStatus(next: Partial<BackendStatus>) {
+  const isWakingUp = next.isWakingUp ?? backendStatus.isWakingUp
+  const coldStartError = next.coldStartError ?? backendStatus.coldStartError
+  if (
+    backendStatus.isWakingUp === isWakingUp &&
+    backendStatus.coldStartError === coldStartError
+  ) {
+    return
+  }
+  backendStatus = { isWakingUp, coldStartError }
+  statusListeners.forEach((listener) => listener())
 }
 
 export function useDemoData(): boolean {
@@ -25,6 +51,55 @@ export function useDemoData(): boolean {
     () => demoMode,
     () => false
   )
+}
+
+export function useBackendStatus(): BackendStatus {
+  return useSyncExternalStore(
+    (listener) => {
+      statusListeners.add(listener)
+      return () => statusListeners.delete(listener)
+    },
+    () => backendStatus,
+    () => backendStatus
+  )
+}
+
+export async function retryLastRequest(): Promise<void> {
+  updateBackendStatus({ coldStartError: false })
+  if (lastRetryAction) {
+    try {
+      await lastRetryAction()
+    } catch {
+      // Status is already updated inside fetchApi on failure
+    }
+  }
+}
+
+export function resetApiState(): void {
+  wakingRequestIds.clear()
+  lastRetryAction = null
+  setDemoMode(false)
+  updateBackendStatus({ isWakingUp: false, coldStartError: false })
+}
+
+class RetryableHttpError extends Error {
+  status: number
+
+  constructor(status: number, statusText: string) {
+    super(`API error ${status}: ${statusText}`)
+    this.status = status
+  }
+}
+
+function isRetryableError(err: unknown): boolean {
+  if (err instanceof RetryableHttpError) {
+    return err.status >= 500 || err.status === 408
+  }
+  return true
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 async function getAuthHeader(): Promise<Record<string, string>> {
@@ -52,22 +127,55 @@ export async function fetchApi<T>(
     ...(options.headers || {}),
   }
 
+  const requestId = nextRequestId++
+  updateBackendStatus({ coldStartError: false })
+
+  const slowTimer = setTimeout(() => {
+    wakingRequestIds.add(requestId)
+    updateBackendStatus({ isWakingUp: wakingRequestIds.size > 0 })
+  }, SLOW_REQUEST_THRESHOLD_MS)
+
   try {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      headers,
-    })
-    if (!res.ok) {
-      throw new Error(`API error ${res.status}: ${res.statusText}`)
+    let lastError: unknown
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          ...options,
+          headers,
+        })
+        if (!res.ok) {
+          if (res.status >= 500 || res.status === 408) {
+            throw new RetryableHttpError(res.status, res.statusText)
+          }
+          throw new Error(`API error ${res.status}: ${res.statusText}`)
+        }
+        setDemoMode(false)
+        lastRetryAction = null
+        updateBackendStatus({ coldStartError: false })
+        return await res.json()
+      } catch (err) {
+        lastError = err
+        if (!isRetryableError(err) || attempt === RETRY_DELAYS_MS.length) {
+          break
+        }
+        await wait(RETRY_DELAYS_MS[attempt])
+      }
     }
-    setDemoMode(false)
-    return await res.json()
-  } catch (err) {
+
+    if (isRetryableError(lastError)) {
+      lastRetryAction = () => fetchApi(endpoint, options, fallbackData)
+      updateBackendStatus({ coldStartError: true })
+    }
+
     if (fallbackData !== undefined) {
       setDemoMode(true)
       return fallbackData
     }
-    throw err
+    throw lastError
+  } finally {
+    clearTimeout(slowTimer)
+    wakingRequestIds.delete(requestId)
+    updateBackendStatus({ isWakingUp: wakingRequestIds.size > 0 })
   }
 }
 

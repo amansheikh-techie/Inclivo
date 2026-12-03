@@ -137,6 +137,8 @@
     "empty_desc": "Try clearing filters or refreshing.",
     "error_title": "Something went wrong",
     "retry": "Try again",
+    "waking_up": "The server is waking up and may take up to a minute. Please wait...",
+    "cold_start_error": "Could not reach the server after several attempts. Please try again.",
     "demo_badge": "Demo data",
     "demo_desc": "Showing offline sample data because the backend API is unreachable."
   },

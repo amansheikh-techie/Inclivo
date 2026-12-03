@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertCircle, Check, Inbox, Info, List, Loader2, Map as MapIcon, RefreshCw } from 'lucide-react'
+import { retryLastRequest, useBackendStatus } from '../lib/api'
 
 export function Card({
   children,
@@ -99,6 +100,44 @@ export function DemoBanner() {
       <span className="text-[var(--ink-muted)]">{t('states.demo_desc')}</span>
     </div>
   )
+}
+
+export function ColdStartBanner() {
+  const { t } = useTranslation()
+  const { isWakingUp, coldStartError } = useBackendStatus()
+
+  if (isWakingUp) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="mb-4 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] shadow-sm"
+      >
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--action)]" aria-hidden="true" />
+        <span>{t('states.waking_up')}</span>
+      </div>
+    )
+  }
+
+  if (coldStartError) {
+    return (
+      <div
+        role="alert"
+        className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm font-medium text-[var(--danger-ink)] shadow-sm"
+      >
+        <div className="flex items-center gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{t('states.cold_start_error')}</span>
+        </div>
+        <SecondaryButton type="button" onClick={() => void retryLastRequest()}>
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <span>{t('states.retry')}</span>
+        </SecondaryButton>
+      </div>
+    )
+  }
+
+  return null
 }
 
 export function StateMessage({

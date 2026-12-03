@@ -6,6 +6,7 @@ import { SensoryDrawer } from './components/SensoryDrawer'
 import { Sidebar } from './components/Sidebar'
 import { SOSButton } from './components/SOSButton'
 import { TopBar } from './components/TopBar'
+import { ColdStartBanner } from './components/ui'
 import { useSensoryMode } from './hooks/useSensoryMode'
 import { Home } from './pages/Home'
 
@@ -51,6 +52,7 @@ export default function App() {
             tabIndex={-1}
             className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10"
           >
+            <ColdStartBanner />
             <Suspense
               fallback={
                 <div
