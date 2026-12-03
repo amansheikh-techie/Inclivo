@@ -22,6 +22,7 @@ const wakingRequestIds = new Set<number>()
 let backendStatus: BackendStatus = { isWakingUp: false, coldStartError: false }
 const statusListeners = new Set<() => void>()
 let lastRetryAction: (() => Promise<unknown>) | null = null
+let hasPrewarmed = false
 
 function setDemoMode(next: boolean) {
   if (demoMode === next) return
@@ -75,9 +76,18 @@ export async function retryLastRequest(): Promise<void> {
   }
 }
 
+export function prewarmBackend(): void {
+  if (hasPrewarmed || typeof fetch === 'undefined') return
+  hasPrewarmed = true
+  void fetch(`${API_BASE}/health`, { method: 'GET' }).catch(() => {
+    // Ignore errors so background pre-warm never surfaces an error banner
+  })
+}
+
 export function resetApiState(): void {
   wakingRequestIds.clear()
   lastRetryAction = null
+  hasPrewarmed = false
   setDemoMode(false)
   updateBackendStatus({ isWakingUp: false, coldStartError: false })
 }

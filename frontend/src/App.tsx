@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from './components/BottomNav'
@@ -8,6 +8,7 @@ import { SOSButton } from './components/SOSButton'
 import { TopBar } from './components/TopBar'
 import { ColdStartBanner } from './components/ui'
 import { useSensoryMode } from './hooks/useSensoryMode'
+import { prewarmBackend } from './lib/api'
 import { Home } from './pages/Home'
 
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })))
@@ -23,6 +24,10 @@ export default function App() {
   const { t } = useTranslation()
   const { activeModes, toggleMode, resetModes, isModeActive } = useSensoryMode()
   const [isSensoryOpen, setIsSensoryOpen] = useState(false)
+
+  useEffect(() => {
+    prewarmBackend()
+  }, [])
 
   return (
     <Router>
