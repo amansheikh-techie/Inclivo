@@ -37,19 +37,14 @@ def delete_contact(user_id: str, contact_id: str) -> dict:
     return {"deleted": True, "id": contact_id}
 
 
-def trigger_sos(user_id: str, lat: float, lng: float) -> dict:
-    event_res = (
-        get_supabase()
-        .table("sos_events")
-        .insert({"user_id": user_id, "lat": lat, "lng": lng})
-        .execute()
-    )
-    event = event_res.data[0]
+def trigger_sos(user_id: str, lat: float | None = None, lng: float | None = None) -> dict:
+    # Privacy: never persist user coordinates on the server.
+    _ = (lat, lng)
     contacts = list_contacts(user_id)
     return {
-        "event_id": event["id"],
-        "maps_url": f"https://maps.google.com/?q={lat},{lng}",
+        "event_id": "",
+        "maps_url": "",
         "contacts": contacts,
-        "created_at": event.get("created_at"),
+        "created_at": None,
     }
 

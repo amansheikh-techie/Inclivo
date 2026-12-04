@@ -117,11 +117,16 @@
     "holding": "Hold for 2 seconds to alert...",
     "cancelling": "Alert triggered! Cancel in {seconds}s",
     "cancel": "Cancel Emergency Alert",
-    "dispatched": "Location logged and share link prepared for your contacts.",
+    "dispatched": "Emergency alert prepared with your location link.",
+    "dispatched_no_location": "Emergency alert prepared without location.",
     "cancelled": "Emergency alert cancelled.",
-    "disclaimer": "Logs location & opens a message for your contacts — does not contact emergency services.",
+    "disclaimer": "Shares an alert with your saved contacts — does not store your location or contact emergency services.",
     "sms_action": "Open SMS",
-    "message": "Inclivo SOS: Please check on me at this location: {{url}}"
+    "share_title": "Inclivo SOS Emergency",
+    "location_denied": "Location access was denied or is unavailable.",
+    "send_without_location": "Send without location",
+    "message": "Inclivo SOS: Please check on me at this location: {{url}}",
+    "message_no_location": "Inclivo SOS: Please check on me urgently. (Location unavailable)"
   },
   "footer": {
     "copyright": "© 2026 Inclivo. Accessible-first platform. WCAG 2.1 AA."

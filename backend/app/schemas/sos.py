@@ -13,8 +13,8 @@ class ContactOut(ContactCreate):
 
 
 class SosRequest(BaseModel):
-    lat: float
-    lng: float
+    lat: float | None = None
+    lng: float | None = None
 
 
 class SosResponse(BaseModel):

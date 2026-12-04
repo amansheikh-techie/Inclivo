@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, MessageSquare, X } from 'lucide-react'
+import { AlertTriangle, MessageSquare, Send, X } from 'lucide-react'
 import { api, type EmergencyContact } from '../lib/api'
 import { supabase } from '../lib/supabase'
 
@@ -9,10 +9,84 @@ export function SOSButton() {
   const [holding, setHolding] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [locationDenied, setLocationDenied] = useState(false)
   const [smsHref, setSmsHref] = useState<string | null>(null)
 
   const holdTimerRef = useRef<number | null>(null)
   const countdownIntervalRef = useRef<number | null>(null)
+  const countdownRemainingRef = useRef<number>(0)
+  const cancelNoticeTimerRef = useRef<number | null>(null)
+
+  const getSavedFirstPhone = useCallback(async (): Promise<string> => {
+    try {
+      if (supabase) {
+        const { data } = await supabase.auth.getSession()
+        if (data.session?.access_token) {
+          const contacts: EmergencyContact[] = await api.getContacts()
+          return contacts[0]?.phone?.trim() ?? ''
+        }
+      }
+    } catch {
+      // Keep local SMS/Web Share available even if contact fetch fails
+    }
+    return ''
+  }, [])
+
+  const shareAlert = useCallback(
+    async (text: string, mapsUrl?: string) => {
+      const firstPhone = await getSavedFirstPhone()
+      const encodedBody = encodeURIComponent(text)
+      setSmsHref(`sms:${firstPhone}?body=${encodedBody}`)
+      setLocationDenied(false)
+      setStatusMessage(mapsUrl ? t('sos.dispatched') : t('sos.dispatched_no_location'))
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: t('sos.share_title'),
+            text,
+            ...(mapsUrl ? { url: mapsUrl } : {}),
+          })
+        } catch {
+          // SMS fallback link remains ready in the status card
+        }
+      }
+    },
+    [getSavedFirstPhone, t]
+  )
+
+  const dispatchEmergencyAlert = useCallback(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationDenied(true)
+      setSmsHref(null)
+      setStatusMessage(t('sos.location_denied'))
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const mapsUrl = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`
+        const messageText = t('sos.message', { url: mapsUrl })
+        void shareAlert(messageText, mapsUrl)
+      },
+      () => {
+        setLocationDenied(true)
+        setSmsHref(null)
+        setStatusMessage(t('sos.location_denied'))
+      }
+    )
+  }, [shareAlert, t])
+
+  const sendWithoutLocation = () => {
+    void shareAlert(t('sos.message_no_location'))
+  }
+
+  const clearCountdownTimer = useCallback(() => {
+    if (countdownIntervalRef.current !== null) {
+      clearInterval(countdownIntervalRef.current)
+      countdownIntervalRef.current = null
+    }
+  }, [])
 
   const startHold = () => {
     if (countdown !== null || holdTimerRef.current !== null) return
@@ -20,87 +94,56 @@ export function SOSButton() {
     holdTimerRef.current = window.setTimeout(() => {
       holdTimerRef.current = null
       setHolding(false)
-      triggerCountdown()
+      setLocationDenied(false)
+      setSmsHref(null)
+      setStatusMessage(null)
+      countdownRemainingRef.current = 5
+      setCountdown(5)
+      clearCountdownTimer()
+      countdownIntervalRef.current = window.setInterval(() => {
+        countdownRemainingRef.current -= 1
+        if (countdownRemainingRef.current <= 0) {
+          clearCountdownTimer()
+          setCountdown(null)
+          dispatchEmergencyAlert()
+        } else {
+          setCountdown(countdownRemainingRef.current)
+        }
+      }, 1000)
     }, 2000)
   }
 
   const endHold = () => {
-    if (holdTimerRef.current) {
+    if (holdTimerRef.current !== null) {
       clearTimeout(holdTimerRef.current)
       holdTimerRef.current = null
     }
     setHolding(false)
   }
 
-  const triggerCountdown = () => {
-    setCountdown(5)
-    countdownIntervalRef.current = window.setInterval(() => {
-      setCountdown((prev) => {
-        if (prev === null || prev <= 1) {
-          clearInterval(countdownIntervalRef.current!)
-          countdownIntervalRef.current = null
-          dispatchEmergencyAlert()
-          return null
-        }
-        return prev - 1
-      })
-    }, 1000)
-  }
-
   const cancelEmergency = () => {
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current)
-      countdownIntervalRef.current = null
-    }
+    clearCountdownTimer()
+    countdownRemainingRef.current = 0
     setCountdown(null)
-    setStatusMessage(t('sos.cancelled'))
+    setLocationDenied(false)
     setSmsHref(null)
-    window.setTimeout(() => setStatusMessage(null), 5000)
-  }
-
-  const sendCoordinates = async (lat: number, lng: number, openWhatsApp: boolean) => {
-    const mapsLink = `https://maps.google.com/?q=${lat},${lng}`
-    let contacts: EmergencyContact[] = []
-    try {
-      if (supabase) {
-        const { data } = await supabase.auth.getSession()
-        if (data.session?.access_token) {
-          const res = await api.triggerSOS({ lat, lng })
-          contacts = res.contacts ?? []
-        }
-      }
-    } catch {
-      // Keep local SMS/WhatsApp sharing available even if API call fails
+    setStatusMessage(t('sos.cancelled'))
+    if (cancelNoticeTimerRef.current !== null) {
+      clearTimeout(cancelNoticeTimerRef.current)
     }
-
-    const firstPhone = contacts[0]?.phone?.trim() ?? ''
-    const waPhone = firstPhone.replace(/\D/g, '')
-    const msg = encodeURIComponent(t('sos.message', { url: mapsLink }))
-
-    setSmsHref(`sms:${firstPhone}?body=${msg}`)
-    setStatusMessage(t('sos.dispatched'))
-    if (openWhatsApp) {
-      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank', 'noopener,noreferrer')
-    }
-  }
-
-  const dispatchEmergencyAlert = () => {
-    if (!navigator.geolocation) {
-      void sendCoordinates(17.385, 78.4867, false)
-      return
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => void sendCoordinates(pos.coords.latitude, pos.coords.longitude, true),
-      () => void sendCoordinates(17.385, 78.4867, false)
-    )
+    cancelNoticeTimerRef.current = window.setTimeout(() => {
+      setStatusMessage(null)
+      cancelNoticeTimerRef.current = null
+    }, 5000)
   }
 
   useEffect(() => {
     return () => {
-      if (holdTimerRef.current) clearTimeout(holdTimerRef.current)
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current)
+      if (holdTimerRef.current !== null) clearTimeout(holdTimerRef.current)
+      clearCountdownTimer()
+      if (cancelNoticeTimerRef.current !== null) clearTimeout(cancelNoticeTimerRef.current)
     }
-  }, [])
+  }, [clearCountdownTimer])
 
   return (
     <>
@@ -115,7 +158,11 @@ export function SOSButton() {
               <span>{statusMessage}</span>
               <button
                 type="button"
-                onClick={() => setStatusMessage(null)}
+                onClick={() => {
+                  setStatusMessage(null)
+                  setLocationDenied(false)
+                  setSmsHref(null)
+                }}
                 aria-label={t('nav.close')}
                 className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-current/30"
               >
@@ -123,10 +170,20 @@ export function SOSButton() {
               </button>
             </div>
             <p className="text-xs font-normal opacity-95">{t('sos.disclaimer')}</p>
+            {locationDenied && (
+              <button
+                type="button"
+                onClick={sendWithoutLocation}
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--ink)]"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                <span>{t('sos.send_without_location')}</span>
+              </button>
+            )}
             {smsHref && (
               <a
                 href={smsHref}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--ink)] border border-[var(--border)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--ink)]"
               >
                 <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 <span>{t('sos.sms_action')}</span>
@@ -146,7 +203,7 @@ export function SOSButton() {
             <button
               type="button"
               onClick={cancelEmergency}
-              className="min-h-[44px] cursor-pointer rounded-full bg-[var(--surface)] px-5 py-2 text-sm font-bold text-[var(--ink)] border border-[var(--border)]"
+              className="min-h-[44px] cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-sm font-bold text-[var(--ink)]"
             >
               {t('sos.cancel')}
             </button>
