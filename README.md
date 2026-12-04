@@ -171,7 +171,7 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Fill in `backend/.env` using [`backend/.env.example`](backend/.env.example) (for example `GEMINI_MODEL=gemini-2.0-flash` and `CLIENT_ORIGINS=http://localhost:5173`).
+Fill in `backend/.env` using [`backend/.env.example`](backend/.env.example) (for example `GEMINI_MODEL=gemini-3.5-flash-lite` and `CLIENT_ORIGINS=http://localhost:5173`).
 
 Execute the schema and seed initial Hyderabad data:
 
@@ -222,7 +222,7 @@ All variable names match [`backend/.env.example`](backend/.env.example) and [`fr
 | `SUPABASE_URL` | `backend/.env` | Your Supabase project URL |
 | `SUPABASE_SERVICE_KEY` | `backend/.env` | Supabase service-role key for server-side database and storage access |
 | `GEMINI_API_KEY` | `backend/.env` | Google AI Studio API key for Gemini chat, vision, OCR, and simplification |
-| `GEMINI_MODEL` | `backend/.env` | Gemini model ID used by the backend (for example `gemini-2.0-flash`) |
+| `GEMINI_MODEL` | `backend/.env` | Gemini model ID used by the backend (for example `gemini-3.5-flash-lite`) |
 | `CLIENT_ORIGINS` | `backend/.env` | Comma-separated list of allowed frontend CORS origins (default `http://localhost:5173`) |
 | `VITE_API_URL` | `frontend/.env` | Base URL of the FastAPI backend (default `http://localhost:8000`) |
 | `VITE_SUPABASE_URL` | `frontend/.env` | Your Supabase project URL for browser OTP authentication |
