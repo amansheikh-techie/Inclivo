@@ -142,6 +142,18 @@
     "demo_badge": "Demo data",
     "demo_desc": "Showing offline sample data because the backend API is unreachable."
   },
+  "errors": {
+    "BAD_REQUEST": "The request could not be processed. Please check your input.",
+    "VALIDATION_ERROR": "Please check your form entries and try again.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "NOT_FOUND": "The requested item was not found.",
+    "CONFLICT": "This action has already been completed.",
+    "PAYLOAD_TOO_LARGE": "The uploaded file is too large. Please choose a smaller file (under 5 MB).",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "INTERNAL_ERROR": "The server encountered an error. Please try again later.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  },
   "finder": {
     "locating": "Locating...",
     "view_map": "Map view",

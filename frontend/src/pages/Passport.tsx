@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import {
   api,
+  ApiError,
+  getApiErrorMessage,
   useDemoData,
   type EmergencyContact,
   type PassportData,
@@ -170,8 +172,10 @@ export function Passport() {
       setPassport(saved)
       applyPassportPreferences(saved)
       setToast({ message: t('passport_ui.save_success'), type: 'success' })
-    } catch {
-      setToast({ message: t('passport_ui.save_error'), type: 'error' })
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? getApiErrorMessage(err, t) : t('passport_ui.save_error')
+      setToast({ message, type: 'error' })
     } finally {
       setSaving(false)
     }
@@ -194,8 +198,10 @@ export function Passport() {
       setContactName('')
       setContactPhone('')
       setToast({ message: t('passport_ui.contact_added'), type: 'success' })
-    } catch {
-      setToast({ message: t('passport_ui.save_error'), type: 'error' })
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? getApiErrorMessage(err, t) : t('passport_ui.save_error')
+      setToast({ message, type: 'error' })
     } finally {
       setAddingContact(false)
     }
@@ -206,8 +212,10 @@ export function Passport() {
       await api.deleteContact(id)
       setContacts((prev) => prev.filter((c) => c.id !== id))
       setToast({ message: t('passport_ui.contact_removed'), type: 'info' })
-    } catch {
-      setToast({ message: t('passport_ui.save_error'), type: 'error' })
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? getApiErrorMessage(err, t) : t('passport_ui.save_error')
+      setToast({ message, type: 'error' })
     }
   }
 

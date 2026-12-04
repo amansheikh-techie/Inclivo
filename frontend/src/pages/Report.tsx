@@ -10,7 +10,7 @@ import {
   Send,
   X,
 } from 'lucide-react'
-import { api, useDemoData, type ReportItem } from '../lib/api'
+import { api, ApiError, getApiErrorMessage, useDemoData, type ReportItem } from '../lib/api'
 import { useGeolocation } from '../hooks/useGeolocation'
 import { Toast } from '../components/Toast'
 import {
@@ -102,8 +102,10 @@ export function Report() {
       setDescription('')
       setPhoto(null)
       setToast({ message: t('report_ui.submit_success'), type: 'success' })
-    } catch {
-      setToast({ message: t('report_ui.submit_error'), type: 'error' })
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? getApiErrorMessage(err, t) : t('report_ui.submit_error')
+      setToast({ message, type: 'error' })
     } finally {
       setSubmitting(false)
     }
@@ -116,9 +118,16 @@ export function Report() {
         prev.map((r) => (r.id === id ? { ...r, upvotes: updated.upvotes } : r)),
       )
     } catch (err) {
-      const isConflict = err instanceof Error && err.message.includes('409')
+      const isConflict =
+        (err instanceof ApiError && err.code === 'CONFLICT') ||
+        (err instanceof Error && err.message.includes('409'))
+      const message = isConflict
+        ? t('report_ui.already_upvoted')
+        : err instanceof ApiError
+          ? getApiErrorMessage(err, t)
+          : t('report_ui.upvote_error')
       setToast({
-        message: isConflict ? t('report_ui.already_upvoted') : t('report_ui.upvote_error'),
+        message,
         type: isConflict ? 'info' : 'error',
       })
     }

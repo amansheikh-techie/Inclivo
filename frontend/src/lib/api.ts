@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { TFunction } from 'i18next'
 import placesMock from '../mocks/places.json'
 import washroomsMock from '../mocks/washrooms.json'
 import schemesMock from '../mocks/schemes.json'
@@ -92,20 +93,94 @@ export function resetApiState(): void {
   updateBackendStatus({ isWakingUp: false, coldStartError: false })
 }
 
-class RetryableHttpError extends Error {
-  status: number
+export type ApiErrorCode =
+  | 'BAD_REQUEST'
+  | 'VALIDATION_ERROR'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'RATE_LIMITED'
+  | 'INTERNAL_ERROR'
+  | 'UNKNOWN_ERROR'
 
-  constructor(status: number, statusText: string) {
-    super(`API error ${status}: ${statusText}`)
+const STATUS_ERROR_CODES: Record<number, ApiErrorCode> = {
+  400: 'BAD_REQUEST',
+  401: 'UNAUTHORIZED',
+  403: 'FORBIDDEN',
+  404: 'NOT_FOUND',
+  409: 'CONFLICT',
+  413: 'PAYLOAD_TOO_LARGE',
+  422: 'VALIDATION_ERROR',
+  429: 'RATE_LIMITED',
+}
+
+export class ApiError extends Error {
+  status: number
+  code: ApiErrorCode
+
+  constructor(status: number, code: ApiErrorCode, message: string) {
+    super(message)
+    this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
 function isRetryableError(err: unknown): boolean {
-  if (err instanceof RetryableHttpError) {
+  if (err instanceof ApiError) {
     return err.status >= 500 || err.status === 408
   }
   return true
+}
+
+function toKnownErrorCode(rawCode: unknown, status: number): ApiErrorCode {
+  if (typeof rawCode === 'string' && rawCode in STATUS_ERROR_CODES_SET) {
+    return rawCode as ApiErrorCode
+  }
+  if (rawCode === 'INTERNAL_ERROR' || status >= 500) {
+    return 'INTERNAL_ERROR'
+  }
+  return STATUS_ERROR_CODES[status] ?? 'UNKNOWN_ERROR'
+}
+
+const STATUS_ERROR_CODES_SET: Record<string, true> = {
+  BAD_REQUEST: true,
+  VALIDATION_ERROR: true,
+  UNAUTHORIZED: true,
+  FORBIDDEN: true,
+  NOT_FOUND: true,
+  CONFLICT: true,
+  PAYLOAD_TOO_LARGE: true,
+  RATE_LIMITED: true,
+  INTERNAL_ERROR: true,
+}
+
+async function parseApiError(res: Response): Promise<ApiError> {
+  let code = STATUS_ERROR_CODES[res.status] ?? (res.status >= 500 ? 'INTERNAL_ERROR' : 'UNKNOWN_ERROR')
+  let message = `API error ${res.status}: ${res.statusText}`
+  try {
+    const body = (await res.json()) as {
+      error?: { code?: unknown; message?: unknown } | string
+    }
+    if (body?.error && typeof body.error === 'object') {
+      code = toKnownErrorCode(body.error.code, res.status)
+      if (typeof body.error.message === 'string' && body.error.message.trim()) {
+        message = body.error.message
+      }
+    }
+  } catch {
+    // Non-JSON error body; keep status-mapped code
+  }
+  return new ApiError(res.status, code, message)
+}
+
+export function getApiErrorMessage(err: unknown, t: TFunction): string {
+  if (err instanceof ApiError) {
+    return t(`errors.${err.code}`, t('errors.UNKNOWN_ERROR'))
+  }
+  return t('errors.UNKNOWN_ERROR')
 }
 
 function wait(ms: number): Promise<void> {
@@ -154,10 +229,7 @@ export async function fetchApi<T>(
           headers,
         })
         if (!res.ok) {
-          if (res.status >= 500 || res.status === 408) {
-            throw new RetryableHttpError(res.status, res.statusText)
-          }
-          throw new Error(`API error ${res.status}: ${res.statusText}`)
+          throw await parseApiError(res)
         }
         setDemoMode(false)
         lastRetryAction = null
@@ -175,12 +247,12 @@ export async function fetchApi<T>(
     if (isRetryableError(lastError)) {
       lastRetryAction = () => fetchApi(endpoint, options, fallbackData)
       updateBackendStatus({ coldStartError: true })
+      if (fallbackData !== undefined) {
+        setDemoMode(true)
+        return fallbackData
+      }
     }
 
-    if (fallbackData !== undefined) {
-      setDemoMode(true)
-      return fallbackData
-    }
     throw lastError
   } finally {
     clearTimeout(slowTimer)

@@ -11,21 +11,22 @@ export function Toast({ message, type = 'info', onClose }: ToastProps) {
   const { t } = useTranslation()
   if (!message) return null
 
-  const Icon = type === 'success' ? CheckCircle2 : type === 'error' ? AlertCircle : Info
+  const isError = type === 'error'
+  const Icon = type === 'success' ? CheckCircle2 : isError ? AlertCircle : Info
   const toneClass =
     type === 'success'
       ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success-ink)]'
-      : type === 'error'
+      : isError
       ? 'border-[var(--danger-border)] bg-[var(--danger-solid)] text-[var(--danger-solid-ink)]'
       : 'border-[var(--border)] bg-[var(--primary)] text-white'
 
   return (
     <aside
-      aria-live="polite"
+      aria-live={isError ? 'assertive' : 'polite'}
       className="fixed bottom-36 left-4 right-4 z-50 sm:left-auto sm:right-6 sm:max-w-md lg:bottom-24"
     >
       <div
-        role="status"
+        role={isError ? 'alert' : 'status'}
         className={`flex items-center gap-3 rounded-2xl border-2 p-4 shadow-xl ${toneClass}`}
       >
         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />

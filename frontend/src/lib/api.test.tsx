@@ -1,12 +1,19 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import '../i18n'
+import i18n from '../i18n'
 import en from '../i18n/en.json'
 import hi from '../i18n/hi.json'
 import ta from '../i18n/ta.json'
 import te from '../i18n/te.json'
+import { Toast } from '../components/Toast'
 import { ColdStartBanner } from '../components/ui'
-import { fetchApi, resetApiState } from './api'
+import {
+  ApiError,
+  type ApiErrorCode,
+  fetchApi,
+  getApiErrorMessage,
+  resetApiState,
+} from './api'
 
 describe('Cold-start handling and retries', () => {
   beforeEach(() => {
@@ -126,5 +133,77 @@ describe('Cold-start handling and retries', () => {
       expect(bundle.states.cold_start_error.trim().length).toBeGreaterThan(0)
       expect(bundle.states.retry.trim().length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('Unified API error parsing and UI message mapping', () => {
+  beforeEach(() => {
+    resetApiState()
+  })
+
+  afterEach(async () => {
+    vi.restoreAllMocks()
+    resetApiState()
+    await i18n.changeLanguage('en')
+  })
+
+  it('parses 400 and 429 unified error responses without retrying or returning fallback data', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: 'BAD_REQUEST', message: 'Invalid image type' },
+          }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: 'RATE_LIMITED', message: 'Too many requests' },
+          }),
+          { status: 429, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+
+    await expect(fetchApi('/api/assistant/describe-image', {}, { description: 'fallback' })).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 400,
+      code: 'BAD_REQUEST',
+    })
+    await expect(fetchApi('/api/assistant/chat', {}, { reply: 'fallback' })).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 429,
+      code: 'RATE_LIMITED',
+    })
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('maps every error code to translated messages and renders Toast error as role=alert', async () => {
+    const codes: ApiErrorCode[] = [
+      'BAD_REQUEST',
+      'VALIDATION_ERROR',
+      'UNAUTHORIZED',
+      'FORBIDDEN',
+      'NOT_FOUND',
+      'CONFLICT',
+      'PAYLOAD_TOO_LARGE',
+      'RATE_LIMITED',
+      'INTERNAL_ERROR',
+      'UNKNOWN_ERROR',
+    ]
+
+    for (const code of codes) {
+      const msg = getApiErrorMessage(new ApiError(400, code, 'server msg'), i18n.t)
+      expect(msg).toBe(en.errors[code])
+    }
+
+    await i18n.changeLanguage('hi')
+    const hiRateLimit = getApiErrorMessage(new ApiError(429, 'RATE_LIMITED', 'slow down'), i18n.t)
+    expect(hiRateLimit).toBe(hi.errors.RATE_LIMITED)
+
+    render(<Toast message={hiRateLimit} type="error" onClose={() => {}} />)
+    expect(screen.getByRole('alert')).toHaveTextContent(hi.errors.RATE_LIMITED)
   })
 })

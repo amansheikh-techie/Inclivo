@@ -13,7 +13,7 @@ import {
   User,
   VolumeX,
 } from 'lucide-react'
-import { api, useDemoData } from '../lib/api'
+import { api, ApiError, getApiErrorMessage, useDemoData } from '../lib/api'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useSpeak } from '../hooks/useSpeak'
 import { VoiceButton } from '../components/VoiceButton'
@@ -116,8 +116,9 @@ export function Assistant() {
         const res = await api.chatAssistant(clean, i18n.language)
         appendMessage('assistant', res.reply)
         speak(res.reply)
-      } catch {
-        const errMsg = t('assistant_ui.error_server')
+      } catch (err) {
+        const errMsg =
+          err instanceof ApiError ? getApiErrorMessage(err, t) : t('assistant_ui.error_server')
         setErrorPrompt(clean)
         appendMessage('assistant', errMsg, true)
         speak(errMsg)
@@ -164,8 +165,9 @@ export function Assistant() {
         appendMessage('assistant', res.text)
         speak(res.text)
       }
-    } catch {
-      const errMsg = t('assistant_ui.error_image')
+    } catch (err) {
+      const errMsg =
+        err instanceof ApiError ? getApiErrorMessage(err, t) : t('assistant_ui.error_image')
       appendMessage('assistant', errMsg, true)
       speak(errMsg)
     } finally {
@@ -403,6 +405,7 @@ export function Assistant() {
                   </span>
 
                   <div
+                    role={m.isError ? 'alert' : undefined}
                     className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm sm:text-base leading-relaxed ${
                       isUser
                         ? 'bg-[var(--action)] text-[var(--action-ink)]'
