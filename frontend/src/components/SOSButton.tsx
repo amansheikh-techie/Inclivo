@@ -16,6 +16,7 @@ export function SOSButton() {
   const countdownIntervalRef = useRef<number | null>(null)
   const countdownRemainingRef = useRef<number>(0)
   const cancelNoticeTimerRef = useRef<number | null>(null)
+  const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
   const getSavedFirstPhone = useCallback(async (): Promise<string> => {
     try {
@@ -121,7 +122,7 @@ export function SOSButton() {
     setHolding(false)
   }
 
-  const cancelEmergency = () => {
+  const cancelEmergency = useCallback(() => {
     clearCountdownTimer()
     countdownRemainingRef.current = 0
     setCountdown(null)
@@ -135,7 +136,22 @@ export function SOSButton() {
       setStatusMessage(null)
       cancelNoticeTimerRef.current = null
     }, 5000)
-  }
+  }, [clearCountdownTimer, t])
+
+  const isCountdownActive = countdown !== null
+
+  useEffect(() => {
+    if (!isCountdownActive) return
+    cancelBtnRef.current?.focus()
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        cancelEmergency()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isCountdownActive, cancelEmergency])
 
   useEffect(() => {
     return () => {
@@ -201,6 +217,7 @@ export function SOSButton() {
             </span>
             <p className="text-xs opacity-95">{t('sos.disclaimer')}</p>
             <button
+              ref={cancelBtnRef}
               type="button"
               onClick={cancelEmergency}
               className="min-h-[44px] cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-2 text-sm font-bold text-[var(--ink)]"

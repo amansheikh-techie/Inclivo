@@ -69,8 +69,7 @@ export function PlaceCard({
         isSelected
           ? 'ring-2 ring-[var(--action)] border-[var(--action)] shadow-lg'
           : 'hover:border-[var(--border-hover,var(--action))]'
-      } ${onSelect ? 'cursor-pointer' : ''}`}
-      onClick={onSelect}
+      }`}
     >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
@@ -79,7 +78,18 @@ export function PlaceCard({
               {place.category}
             </span>
             <h3 className="text-lg font-bold text-[var(--ink)] leading-snug mt-0.5">
-              {place.name}
+              {onSelect ? (
+                <button
+                  type="button"
+                  onClick={onSelect}
+                  aria-pressed={Boolean(isSelected)}
+                  className="text-left cursor-pointer rounded-lg hover:underline"
+                >
+                  {place.name}
+                </button>
+              ) : (
+                place.name
+              )}
             </h3>
           </div>
 

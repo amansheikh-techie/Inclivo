@@ -34,13 +34,23 @@ export function WashroomCard({
         isSelected
           ? 'ring-2 ring-[var(--action)] border-[var(--action)] shadow-lg'
           : 'hover:border-[var(--border-hover,var(--action))]'
-      } ${onSelect ? 'cursor-pointer' : ''}`}
-      onClick={onSelect}
+      }`}
     >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold text-[var(--ink)] leading-snug">
-            {washroom.name}
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={onSelect}
+                aria-pressed={Boolean(isSelected)}
+                className="text-left cursor-pointer rounded-lg hover:underline"
+              >
+                {washroom.name}
+              </button>
+            ) : (
+              washroom.name
+            )}
           </h3>
 
           <span

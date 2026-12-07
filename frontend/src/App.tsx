@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from './components/BottomNav'
@@ -25,6 +25,9 @@ export default function App() {
   const { activeModes, toggleMode, resetModes, isModeActive } = useSensoryMode()
   const [isSensoryOpen, setIsSensoryOpen] = useState(false)
 
+  const openSensory = useCallback(() => setIsSensoryOpen(true), [])
+  const closeSensory = useCallback(() => setIsSensoryOpen(false), [])
+
   useEffect(() => {
     prewarmBackend()
   }, [])
@@ -34,6 +37,7 @@ export default function App() {
       <a
         href="#main-content"
         data-action-fill="true"
+        onClick={() => document.getElementById('main-content')?.focus()}
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[var(--action)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-[var(--action-ink)] focus:shadow-lg"
       >
         {t('nav.skip_to_content')}
@@ -41,13 +45,13 @@ export default function App() {
 
       <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
         <Sidebar
-          onOpenSensory={() => setIsSensoryOpen(true)}
+          onOpenSensory={openSensory}
           activeModeCount={activeModes.length}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar
-            onOpenSensory={() => setIsSensoryOpen(true)}
+            onOpenSensory={openSensory}
             isSensoryOpen={isSensoryOpen}
             activeModeCount={activeModes.length}
           />
@@ -89,12 +93,12 @@ export default function App() {
         </div>
       </div>
 
-      <BottomNav onOpenSensory={() => setIsSensoryOpen(true)} />
+      <BottomNav onOpenSensory={openSensory} />
       <SOSButton />
 
       <SensoryDrawer
         open={isSensoryOpen}
-        onClose={() => setIsSensoryOpen(false)}
+        onClose={closeSensory}
         isModeActive={isModeActive}
         toggleMode={toggleMode}
         resetModes={resetModes}

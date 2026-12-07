@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bot, Captions, Home, MapPin, MoreHorizontal, SlidersHorizontal, X } from 'lucide-react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import { NAV_ITEMS } from './navConfig'
 
 interface BottomNavProps {
@@ -21,22 +22,16 @@ export function BottomNav({ onOpenSensory }: BottomNavProps) {
   const { t } = useTranslation()
   const location = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
+  const sheetRef = useRef<HTMLElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const openerRef = useRef<HTMLElement | null>(null)
+  const restoreFocusRef = useRef(true)
 
-  useEffect(() => {
-    if (!moreOpen) return
-    openerRef.current = document.activeElement as HTMLElement | null
-    closeBtnRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMoreOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      openerRef.current?.focus()
-    }
-  }, [moreOpen])
+  const closeSheet = useCallback(() => {
+    restoreFocusRef.current = true
+    setMoreOpen(false)
+  }, [])
+
+  useFocusTrap(moreOpen, closeSheet, sheetRef, closeBtnRef, restoreFocusRef)
 
   const moreItems = NAV_ITEMS.filter((item) => MORE_ROUTES.has(item.to))
   const isMoreActive = MORE_ROUTES.has(location.pathname)
@@ -46,9 +41,10 @@ export function BottomNav({ onOpenSensory }: BottomNavProps) {
       {moreOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end bg-black/45 lg:hidden"
-          onClick={() => setMoreOpen(false)}
+          onClick={closeSheet}
         >
           <section
+            ref={sheetRef}
             id="mobile-more-sheet"
             role="dialog"
             aria-modal="true"
@@ -63,7 +59,7 @@ export function BottomNav({ onOpenSensory }: BottomNavProps) {
               <button
                 ref={closeBtnRef}
                 type="button"
-                onClick={() => setMoreOpen(false)}
+                onClick={closeSheet}
                 aria-label={t('nav.close')}
                 className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]"
               >
@@ -78,7 +74,10 @@ export function BottomNav({ onOpenSensory }: BottomNavProps) {
                   <Link
                     key={to}
                     to={to}
-                    onClick={() => setMoreOpen(false)}
+                    onClick={() => {
+                      restoreFocusRef.current = false
+                      setMoreOpen(false)
+                    }}
                     aria-current={active ? 'page' : undefined}
                     className={`flex min-h-[44px] items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold ${
                       active
@@ -94,6 +93,7 @@ export function BottomNav({ onOpenSensory }: BottomNavProps) {
               <button
                 type="button"
                 onClick={() => {
+                  restoreFocusRef.current = false
                   setMoreOpen(false)
                   onOpenSensory()
                 }}

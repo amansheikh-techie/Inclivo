@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Contrast, Eye, Moon, RotateCcw, Sparkles, Type, X } from 'lucide-react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import type { SensoryMode } from '../hooks/useSensoryMode'
 
 interface SensoryDrawerProps {
@@ -19,22 +20,10 @@ export function SensoryDrawer({
   resetModes,
 }: SensoryDrawerProps) {
   const { t } = useTranslation()
+  const dialogRef = useRef<HTMLElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const openerRef = useRef<HTMLElement | null>(null)
 
-  useEffect(() => {
-    if (!open) return
-    openerRef.current = document.activeElement as HTMLElement | null
-    closeBtnRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      openerRef.current?.focus()
-    }
-  }, [open, onClose])
+  useFocusTrap(open, onClose, dialogRef, closeBtnRef)
 
   if (!open) return null
 
@@ -52,6 +41,7 @@ export function SensoryDrawer({
       onClick={onClose}
     >
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sensory-dialog-title"
