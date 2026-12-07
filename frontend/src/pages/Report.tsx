@@ -205,7 +205,7 @@ export function Report() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] hover:bg-[var(--surface)] text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-2 cursor-pointer transition-colors">
+            <label className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] hover:bg-[var(--surface)] focus-within:outline focus-within:outline-3 focus-within:outline-[var(--ring)] focus-within:outline-offset-2 text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-2 cursor-pointer transition-colors">
               <Camera className="w-4 h-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
               <span>{t('report_ui.photo_label')}</span>
               <input

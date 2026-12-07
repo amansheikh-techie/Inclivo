@@ -55,7 +55,7 @@ export function CaptionBox({
   }
 
   return (
-    <section aria-label={t('captions_ui.region_label')} className="flex flex-col gap-4 w-full">
+    <div className="flex flex-col gap-4 w-full">
       <Card className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <button
@@ -157,7 +157,7 @@ export function CaptionBox({
             <span className={fontClasses[fontSize]}>{transcript}</span>
             {interimTranscript && (
               <span
-                className={`${fontClasses[fontSize]} text-[#F8FAFC] italic ml-2 opacity-85`}
+                className={`${fontClasses[fontSize]} text-[#F8FAFC] italic ml-2`}
               >
                 {interimTranscript}
               </span>
@@ -175,6 +175,6 @@ export function CaptionBox({
           </div>
         )}
       </div>
-    </section>
+    </div>
   )
 }

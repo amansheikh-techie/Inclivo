@@ -71,13 +71,13 @@ export function TopBar({ onOpenSensory, isSensoryOpen, activeModeCount }: TopBar
           <div className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5">
             <Languages className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
             <label htmlFor="topbar-lang-select" className="sr-only">
-              Select Language
+              {t('passport_ui.language_label')}
             </label>
             <select
               id="topbar-lang-select"
               value={i18n.language}
               onChange={(e) => i18n.changeLanguage(e.target.value)}
-              className="min-h-[40px] cursor-pointer bg-transparent text-sm font-bold text-[var(--ink)] focus:outline-none"
+              className="min-h-[40px] cursor-pointer rounded-lg bg-transparent px-1 text-sm font-bold text-[var(--ink)]"
             >
               {languages.map((lang) => (
                 <option key={lang.code} value={lang.code} className="bg-[var(--surface)] text-[var(--ink)]">

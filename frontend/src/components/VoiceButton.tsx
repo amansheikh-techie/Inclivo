@@ -20,7 +20,7 @@ export function VoiceButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
+      aria-label={label ? undefined : ariaLabel}
       aria-pressed={isListening}
       className={`min-h-[60px] min-w-[60px] px-7 py-4 rounded-full font-bold inline-flex items-center justify-center gap-3 transition-colors text-base shadow-md cursor-pointer ${
         isListening
