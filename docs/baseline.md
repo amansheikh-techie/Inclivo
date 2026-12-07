@@ -1,21 +1,26 @@
 # Accessibility & Performance Baseline
 
-Recorded locally on **2026-12-03** against the production frontend build (`vite preview` on `http://127.0.0.1:4173`) connected to the local FastAPI backend (`uvicorn` on `http://127.0.0.1:8000`) using Google Chrome headless, **Lighthouse** (desktop preset), and **axe-core**.
+Recorded locally against the production frontend build (`vite preview` on `http://127.0.0.1:4173`) connected to the local FastAPI backend (`uvicorn` on `http://127.0.0.1:8000`) using Google Chrome headless, **Lighthouse** (desktop preset), and **axe-core**.
 
-## Baseline Scores
+- **Baseline run:** 2026-12-03
+- **After Phase 1 run:** 2026-12-07
 
-| Page | Tool | Performance | Accessibility | Best Practices | Axe Issues | Date |
-| --- | --- | --- | --- | --- | --- | --- |
-| Places (`/places`) | Lighthouse | 74 | 100 | 96 | — | 2026-12-03 |
-| Places (`/places`) | axe-core | — | — | — | 0 | 2026-12-03 |
-| Assistant (`/assistant`) | Lighthouse | 67 | 100 | 96 | — | 2026-12-03 |
-| Assistant (`/assistant`) | axe-core | — | — | — | 1 | 2026-12-03 |
-| Schemes (`/schemes`) | Lighthouse | 78 | 100 | 96 | — | 2026-12-03 |
-| Schemes (`/schemes`) | axe-core | — | — | — | 0 | 2026-12-03 |
+## Baseline vs After Phase 1 Scores
 
-## Top Issues Found
+| Page | Tool | Baseline | After Phase 1 | Change | Date |
+| --- | --- | --- | --- | --- | --- |
+| Places (`/places`) | Lighthouse (Perf / A11y / BP) | 74 / 100 / 96 | 73 / 100 / 96 | -1 / 0 / 0 | 2026-12-07 |
+| Places (`/places`) | axe-core (issues) | 0 | 0 | 0 | 2026-12-07 |
+| Assistant (`/assistant`) | Lighthouse (Perf / A11y / BP) | 67 / 100 / 96 | 66 / 100 / 96 | -1 / 0 / 0 | 2026-12-07 |
+| Assistant (`/assistant`) | axe-core (issues) | 1 | 0 | -1 (resolved) | 2026-12-07 |
+| Schemes (`/schemes`) | Lighthouse (Perf / A11y / BP) | 78 / 100 / 96 | 76 / 100 / 96 | -2 / 0 / 0 | 2026-12-07 |
+| Schemes (`/schemes`) | axe-core (issues) | 0 | 0 | 0 | 2026-12-07 |
 
-1. **Label-content-name mismatch on `/assistant` (`axe-core` `label-content-name-mismatch`, impact: serious):** `VoiceButton` renders visible text (`Hold or Click to Speak`) while setting a non-matching `aria-label` (`Toggle microphone to speak with assistant`), failing WCAG 2.5.3 (Label in Name) for voice-control users.
-2. **Lighthouse Performance below 90 on all three audited pages (Places: 74, Assistant: 67, Schemes: 78):** Main JS bundle (`dist/assets/index-*.js` at ~659 kB uncompressed) and initial hydration overhead lower desktop performance scores.
-3. **Lighthouse Best Practices at 96 across all three audited pages:** Minor best-practice deduction (below 100) observed across `/places`, `/assistant`, and `/schemes`.
-4. **No automated axe violations detected on `/places` or `/schemes`:** Both pages passed all automated `axe-core` checks (`0` violations), though manual keyboard/screen-reader verification (P1-7) is still required since automated tools only catch a subset of WCAG criteria.
+*(Full 9-route `axe-core` sweep on 2026-12-07 across `/`, `/places`, `/washrooms`, `/assistant`, `/captions`, `/schemes`, `/report`, `/passport`, and `/about` returned `0` violations on all 9 pages.)*
+
+## Top Issues Found (Baseline) & Phase 1 Status
+
+1. **Label-content-name mismatch on `/assistant` (`axe-core` `label-content-name-mismatch`, impact: serious):** *Resolved in Phase 1 (`P1-6`).* `VoiceButton` now preserves its visible text as its accessible name (`axe-core` issues dropped from `1` to `0`).
+2. **Lighthouse Performance below 90 on all three audited pages (Places: 73–74, Assistant: 66–67, Schemes: 76–78):** Main JS bundle (`dist/assets/index-*.js` at ~666 kB uncompressed) and initial hydration overhead remain open for future optimization.
+3. **Lighthouse Best Practices at 96 across all three audited pages:** Unchanged minor best-practice deduction (`96`).
+4. **Full 9-page landmark & keyboard audit:** Resolved `CaptionBox` duplicate `region` landmark label (`landmark-unique` on `/captions`), gave `Sidebar` `<aside>` a unique label (`brand`), restored visible focus on `TopBar` language select and `Report` file upload label, added modal `Tab`/`Shift+Tab` focus trapping (`useFocusTrap`) and Escape cancellation on SOS, and converted clickable cards in `PlaceCard`/`WashroomCard` into semantic buttons.
