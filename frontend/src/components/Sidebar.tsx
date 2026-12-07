@@ -13,7 +13,10 @@ export function Sidebar({ onOpenSensory, activeModeCount }: SidebarProps) {
   const location = useLocation()
 
   return (
-    <div className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--border)] lg:bg-[var(--surface)]">
+    <aside
+      aria-label={t('brand')}
+      className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--border)] lg:bg-[var(--surface)]"
+    >
       <div className="border-b border-[var(--border)] px-5 py-5">
         <Link to="/" className="flex items-center gap-3 rounded-xl p-1">
           <span
@@ -74,7 +77,7 @@ export function Sidebar({ onOpenSensory, activeModeCount }: SidebarProps) {
           )}
         </button>
       </div>
-    </div>
+    </aside>
   )
 }
 
