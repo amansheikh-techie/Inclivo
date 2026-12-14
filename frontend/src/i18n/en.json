@@ -340,6 +340,22 @@
     "sign_in_link": "Go to Sign In",
     "verified_by": "Verified by {{count}} people",
     "verified_by_one": "Verified by 1 person",
-    "not_verified_yet": "Not verified yet"
+    "not_verified_yet": "Not verified yet",
+    "report_wrong_btn": "Report wrong data",
+    "report_reason_label": "What is inaccurate?",
+    "report_note_label": "Additional note (optional)",
+    "report_note_placeholder": "Share helpful details for reviewers...",
+    "report_submit": "Submit report",
+    "report_submitting": "Submitting...",
+    "report_cancel": "Cancel",
+    "report_success": "Thank you! Report sent for admin review.",
+    "reasons": {
+      "missing_ramp": "Ramp missing or unusable",
+      "no_elevator": "Elevator missing or out of order",
+      "no_accessible_parking": "No accessible parking",
+      "inaccurate_score": "Accessibility details inaccurate",
+      "closed_or_moved": "Place is closed or moved",
+      "other": "Other issue"
+    }
   }
 }

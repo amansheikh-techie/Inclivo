@@ -67,3 +67,48 @@ def verify_entity(
         "verified_count": new_count,
         "last_verified_at": now_iso,
     }
+
+
+def submit_wrong_data_report(
+    *,
+    supabase: Any,
+    entity_table: str,
+    report_table: str,
+    fk_column: str,
+    entity_id: str,
+    user_id: str | None,
+    reason: str,
+    note: str | None,
+    not_found_detail: str,
+) -> dict[str, Any]:
+    """Save an accessibility data correction report without exposing saved rows publicly."""
+    existing = (
+        supabase.table(entity_table)
+        .select("id")
+        .eq("id", entity_id)
+        .execute()
+        .data
+        or []
+    )
+    if not existing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=not_found_detail,
+        )
+
+    clean_note = note.strip() if note and note.strip() else None
+    payload = {
+        fk_column: entity_id,
+        "user_id": user_id,
+        "reason": reason,
+        "note": clean_note,
+    }
+    res = supabase.table(report_table).insert(payload).execute()
+    row = res.data[0] if res.data else {}
+    return {
+        "id": str(row.get("id") or ""),
+        fk_column: entity_id,
+        "reason": str(row.get("reason") or reason),
+        "note": row.get("note", clean_note),
+        "created_at": row.get("created_at") or datetime.now(timezone.utc).isoformat(),
+    }

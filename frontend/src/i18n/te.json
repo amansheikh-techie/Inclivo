@@ -340,6 +340,22 @@
     "sign_in_link": "సైన్ ఇన్ పేజీకి వెళ్లండి",
     "verified_by": "{{count}} మంది ధృవీకరించారు",
     "verified_by_one": "1 వ్యక్తి ధృవీకరించారు",
-    "not_verified_yet": "ఇంకా ధృవీకరించబడలేదు"
+    "not_verified_yet": "ఇంకా ధృవీకరించబడలేదు",
+    "report_wrong_btn": "తప్పు సమాచారాన్ని నివేదించండి",
+    "report_reason_label": "ఏమి తప్పుగా ఉంది?",
+    "report_note_label": "అదనపు గమనిక (ఐచ్ఛికం)",
+    "report_note_placeholder": "సమీక్షకుల కోసం వివరాలను పంచుకోండి...",
+    "report_submit": "నివేదిక పంపండి",
+    "report_submitting": "పంపుతోంది...",
+    "report_cancel": "రద్దు చేయండి",
+    "report_success": "ధన్యవాదాలు! మీ నివేదిక పరిశీలనకు పంపబడింది.",
+    "reasons": {
+      "missing_ramp": "ర్యాంప్ లేదు లేదా ఉపయోగించడానికి వీలుగా లేదు",
+      "no_elevator": "లిఫ్ట్ లేదు లేదా పనిచేయడం లేదు",
+      "no_accessible_parking": "అందుబాటులో ఉన్న పార్కింగ్ లేదు",
+      "inaccurate_score": "యాక్సెసిబిలిటీ వివరాలు తప్పుగా ఉన్నాయి",
+      "closed_or_moved": "ప్రదేశం మూసివేయబడింది లేదా మారింది",
+      "other": "ఇతర సమస్య"
+    }
   }
 }

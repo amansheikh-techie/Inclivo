@@ -62,6 +62,11 @@ class _FakeQuery:
                 self.state["place_verifications"].add(key)
                 return SimpleNamespace(data=[dict(self._payload)])
 
+        if self.table_name == "place_data_reports" and self._op == "insert":
+            saved = {"id": f"wdr-{len(self.state['place_data_reports']) + 1}", **self._payload}
+            self.state["place_data_reports"].append(saved)
+            return SimpleNamespace(data=[dict(saved)])
+
         raise AssertionError(f"Unexpected query {self._op} on {self.table_name}")
 
 
@@ -70,6 +75,7 @@ class _FakeSupabase:
         self.state = {
             "places": places,
             "place_verifications": set(),
+            "place_data_reports": [],
         }
         self._users_by_token = users_by_token
         self.auth = MagicMock()
@@ -168,3 +174,66 @@ def test_verify_place_returns_not_found_for_missing_place(client, monkeypatch):
     )
     assert res.status_code == 404
     assert res.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_verify_place_rate_limit_blocks_excess_requests(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeSupabase(
+        places=[_sample_place("place-1", verified_count=0)],
+        users_by_token={"token-user-a": "user-a"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.places.get_supabase", lambda: fake_db)
+
+    try:
+        for idx in range(10):
+            res = client.post(
+                "/api/places/place-1/verify",
+                headers={"Authorization": "Bearer token-user-a"},
+            )
+            assert res.status_code == (200 if idx == 0 else 409)
+
+        blocked = client.post(
+            "/api/places/place-1/verify",
+            headers={"Authorization": "Bearer token-user-a"},
+        )
+        assert blocked.status_code == 429
+        err = blocked.json()
+        assert err["error"]["code"] == "RATE_LIMITED"
+    finally:
+        app.state.limiter._storage.reset()
+
+
+def test_report_wrong_data_saves_report_and_is_not_readable(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeSupabase(
+        places=[_sample_place("place-1", verified_count=1)],
+        users_by_token={"token-user-a": "user-a"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.places.get_supabase", lambda: fake_db)
+
+    res = client.post(
+        "/api/places/place-1/report-wrong-data",
+        headers={"Authorization": "Bearer token-user-a"},
+        json={"reason": "missing_ramp", "note": "  Ramp entrance is closed  "},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["place_id"] == "place-1"
+    assert body["reason"] == "missing_ramp"
+    assert body["note"] == "Ramp entrance is closed"
+    assert len(fake_db.state["place_data_reports"]) == 1
+    assert fake_db.state["place_data_reports"][0]["user_id"] == "user-a"
+
+    # Invalid reason rejected via validation handler
+    bad = client.post(
+        "/api/places/place-1/report-wrong-data",
+        json={"reason": "made_up_reason"},
+    )
+    assert bad.status_code == 422
+    assert bad.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    # Public users cannot GET submitted wrong-data reports through the API
+    get_res = client.get("/api/places/place-1/report-wrong-data")
+    assert get_res.status_code in (404, 405)

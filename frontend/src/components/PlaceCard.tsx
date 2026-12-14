@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { api, type Place } from '../lib/api'
 import { Card } from './ui'
+import { ReportWrongDataButton } from './ReportWrongDataButton'
 import { VerificationBadge } from './VerificationBadge'
 import { VerifyAccessibilityButton } from './VerifyAccessibilityButton'
 
@@ -196,6 +197,11 @@ export function PlaceCard({
           isAuthenticated={isAuthenticated}
           onVerify={() => api.verifyPlace(place.id)}
           onVerified={(count, ts) => onVerified?.(place.id, count, ts)}
+        />
+
+        <ReportWrongDataButton
+          entityName={place.name}
+          onSubmitReport={(payload) => api.reportWrongPlaceData(place.id, payload)}
         />
 
         <a

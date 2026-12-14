@@ -288,6 +288,22 @@ export interface PlaceVerifyResult {
   last_verified_at: string
 }
 
+export type WrongDataReason =
+  | 'missing_ramp'
+  | 'no_elevator'
+  | 'no_accessible_parking'
+  | 'inaccurate_score'
+  | 'closed_or_moved'
+  | 'other'
+
+export interface WrongDataReportResult {
+  id: string
+  place_id?: string
+  reason: WrongDataReason
+  note: string | null
+  created_at: string | null
+}
+
 export interface Washroom {
   id: string
   name: string
@@ -298,15 +314,6 @@ export interface Washroom {
   last_verified: string | null
   address: string | null
   distance_km: number | null
-  verified_count?: number
-  last_verified_at?: string | null
-  source?: string | null
-}
-
-export interface PlaceVerifyResult {
-  place_id: string
-  verified_count: number
-  last_verified_at: string
 }
 
 export interface Scheme {
@@ -426,6 +433,12 @@ export const api = {
 
   verifyPlace: (id: string) =>
     fetchApi<PlaceVerifyResult>(`/api/places/${id}/verify`, { method: 'POST' }),
+
+  reportWrongPlaceData: (id: string, payload: { reason: WrongDataReason; note?: string }) =>
+    fetchApi<WrongDataReportResult>(`/api/places/${id}/report-wrong-data`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   getWashrooms: (params?: { lat?: number; lng?: number; radius_km?: number }) => {
     const qs = params

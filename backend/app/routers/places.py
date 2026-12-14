@@ -1,6 +1,12 @@
-from fastapi import APIRouter, Depends
-from app.core.auth import get_current_user
-from app.schemas.places import PlaceOut, PlaceVerifyOut
+from fastapi import APIRouter, Depends, Request
+from app.core.auth import get_current_user, get_optional_user
+from app.core.limiter import limiter
+from app.schemas.places import (
+    PlaceOut,
+    PlaceVerifyOut,
+    PlaceWrongDataReportOut,
+    WrongDataReportIn,
+)
 from app.services import places as places_service
 
 router = APIRouter(prefix="/places", tags=["places"])
@@ -35,6 +41,27 @@ def get_place(place_id: str):
 
 
 @router.post("/{place_id}/verify", response_model=PlaceVerifyOut)
-def verify_place(place_id: str, user_id: str = Depends(get_current_user)):
+@limiter.limit("10/minute")
+async def verify_place(
+    request: Request,
+    place_id: str,
+    user_id: str = Depends(get_current_user),
+):
     return places_service.verify_place(place_id=place_id, user_id=user_id)
+
+
+@router.post("/{place_id}/report-wrong-data", response_model=PlaceWrongDataReportOut)
+@limiter.limit("10/minute")
+async def report_wrong_data(
+    request: Request,
+    place_id: str,
+    payload: WrongDataReportIn,
+    user_id: str | None = Depends(get_optional_user),
+):
+    return places_service.report_wrong_data(
+        place_id=place_id,
+        reason=payload.reason,
+        note=payload.note,
+        user_id=user_id,
+    )
 

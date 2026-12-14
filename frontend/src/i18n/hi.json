@@ -340,6 +340,22 @@
     "sign_in_link": "साइन इन पर जाएँ",
     "verified_by": "{{count}} लोगों द्वारा सत्यापित",
     "verified_by_one": "1 व्यक्ति द्वारा सत्यापित",
-    "not_verified_yet": "अभी तक सत्यापित नहीं"
+    "not_verified_yet": "अभी तक सत्यापित नहीं",
+    "report_wrong_btn": "गलत जानकारी की रिपोर्ट करें",
+    "report_reason_label": "क्या गलत है?",
+    "report_note_label": "अतिरिक्त टिप्पणी (वैकल्पिक)",
+    "report_note_placeholder": "समीक्षकों के लिए उपयोगी विवरण लिखें...",
+    "report_submit": "रिपोर्ट भेजें",
+    "report_submitting": "भेजा जा रहा है...",
+    "report_cancel": "रद्द करें",
+    "report_success": "धन्यवाद! आपकी रिपोर्ट समीक्षा के लिए भेजी गई है।",
+    "reasons": {
+      "missing_ramp": "रैंप गायब या अनुपयोगी है",
+      "no_elevator": "लिफ्ट नहीं है या खराब है",
+      "no_accessible_parking": "सुगम पार्किंग उपलब्ध नहीं है",
+      "inaccurate_score": "सुगमता विवरण गलत है",
+      "closed_or_moved": "स्थान बंद है या स्थानांतरित हो गया है",
+      "other": "अन्य समस्या"
+    }
   }
 }

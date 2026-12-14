@@ -1,5 +1,16 @@
 from datetime import datetime
-from pydantic import BaseModel
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+WrongDataReason = Literal[
+    "missing_ramp",
+    "no_elevator",
+    "no_accessible_parking",
+    "inaccurate_score",
+    "closed_or_moved",
+    "other",
+]
 
 
 class PlaceOut(BaseModel):
@@ -27,4 +38,17 @@ class PlaceVerifyOut(BaseModel):
     place_id: str
     verified_count: int
     last_verified_at: datetime
+
+
+class WrongDataReportIn(BaseModel):
+    reason: WrongDataReason
+    note: str | None = Field(default=None, max_length=500)
+
+
+class PlaceWrongDataReportOut(BaseModel):
+    id: str
+    place_id: str
+    reason: WrongDataReason
+    note: str | None = None
+    created_at: datetime | None = None
 

@@ -1,7 +1,7 @@
 from fastapi import HTTPException, status
 from app.core.supabase import get_supabase
 from app.services.scoring import compute_accessibility_score, filter_by_radius
-from app.services.verification import verify_entity
+from app.services.verification import submit_wrong_data_report, verify_entity
 
 
 def _enrich_place(row: dict) -> dict:
@@ -60,4 +60,24 @@ def verify_place(place_id: str, user_id: str) -> dict:
         duplicate_detail="You have already verified this place",
     )
     return {"place_id": place_id, **result}
+
+
+def report_wrong_data(
+    place_id: str,
+    reason: str,
+    note: str | None = None,
+    user_id: str | None = None,
+) -> dict:
+    """Record a wrong accessibility data report for admin review."""
+    return submit_wrong_data_report(
+        supabase=get_supabase(),
+        entity_table="places",
+        report_table="place_data_reports",
+        fk_column="place_id",
+        entity_id=place_id,
+        user_id=user_id,
+        reason=reason,
+        note=note,
+        not_found_detail="Place not found",
+    )
 

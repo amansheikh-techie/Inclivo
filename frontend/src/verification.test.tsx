@@ -207,3 +207,56 @@ describe('Place verification badge (P2-5)', () => {
     expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 3 people')
   })
 })
+
+describe('Report wrong data flow (P2-6)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetApiState()
+  })
+
+  it('opens wrong-data form, submits reason and optional note, and restores focus on Escape', async () => {
+    const reportSpy = vi.spyOn(api, 'reportWrongPlaceData').mockResolvedValue({
+      id: 'wdr-1',
+      place_id: 'place-1',
+      reason: 'missing_ramp',
+      note: 'Ramp removed during work',
+      created_at: '2026-12-14T13:40:00+00:00',
+    })
+
+    render(
+      <MemoryRouter>
+        <PlaceCard place={samplePlace} isAuthenticated={false} />
+      </MemoryRouter>
+    )
+
+    const reportTrigger = screen.getByRole('button', {
+      name: new RegExp(en.verification.report_wrong_btn, 'i'),
+    })
+    fireEvent.click(reportTrigger)
+
+    const reasonSelect = screen.getByLabelText(en.verification.report_reason_label)
+    expect(document.activeElement).toBe(reasonSelect)
+
+    fireEvent.keyDown(reasonSelect, { key: 'Escape' })
+    expect(screen.queryByLabelText(en.verification.report_reason_label)).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(reportTrigger)
+
+    fireEvent.click(reportTrigger)
+    fireEvent.change(screen.getByLabelText(en.verification.report_reason_label), {
+      target: { value: 'missing_ramp' },
+    })
+    fireEvent.change(screen.getByLabelText(en.verification.report_note_label), {
+      target: { value: '  Ramp removed during work  ' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: en.verification.report_submit }))
+    })
+
+    expect(reportSpy).toHaveBeenCalledWith('place-1', {
+      reason: 'missing_ramp',
+      note: 'Ramp removed during work',
+    })
+    expect(screen.getByRole('status')).toHaveTextContent(en.verification.report_success)
+  })
+})
