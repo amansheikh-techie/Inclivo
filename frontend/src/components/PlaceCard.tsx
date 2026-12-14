@@ -12,8 +12,9 @@ import {
   TrendingUp,
   VolumeX,
 } from 'lucide-react'
-import type { Place } from '../lib/api'
+import { api, type Place } from '../lib/api'
 import { Card } from './ui'
+import { VerifyAccessibilityButton } from './VerifyAccessibilityButton'
 
 interface PlaceCardProps {
   place: Place
@@ -21,6 +22,8 @@ interface PlaceCardProps {
   onToggleFeature?: (featureKey: string) => void
   isSelected?: boolean
   onSelect?: () => void
+  isAuthenticated?: boolean
+  onVerified?: (placeId: string, verifiedCount: number, lastVerifiedAt: string | null) => void
 }
 
 export function PlaceCard({
@@ -29,6 +32,8 @@ export function PlaceCard({
   onToggleFeature,
   isSelected,
   onSelect,
+  isAuthenticated,
+  onVerified,
 }: PlaceCardProps) {
   const { t } = useTranslation()
 
@@ -181,15 +186,24 @@ export function PlaceCard({
         )}
       </div>
 
-      <a
-        href={osmUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--action)] hover:bg-[var(--action-hover)] text-[var(--action-ink)] text-sm font-semibold transition-colors"
-      >
-        <span>{t('places.get_directions')}</span>
-        <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-      </a>
+      <div className="flex flex-col gap-2">
+        <VerifyAccessibilityButton
+          entityName={place.name}
+          isAuthenticated={isAuthenticated}
+          onVerify={() => api.verifyPlace(place.id)}
+          onVerified={(count, ts) => onVerified?.(place.id, count, ts)}
+        />
+
+        <a
+          href={osmUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--action)] hover:bg-[var(--action-hover)] text-[var(--action-ink)] text-sm font-semibold transition-colors"
+        >
+          <span>{t('places.get_directions')}</span>
+          <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
     </Card>
   )
 }

@@ -329,5 +329,14 @@
     "problem_desc": "Over 1 billion people worldwide experience disabilities, yet public spaces, transport, and digital information remain riddled with physical and communicative barriers.",
     "mission_title": "Our Mission",
     "mission_desc": "To provide a unified, accessible-first platform with zero-barrier design, verified mapping, live speech assistive tools, and streamlined welfare access."
+  },
+  "verification": {
+    "confirm_btn": "Confirm accessibility",
+    "confirming": "Confirming...",
+    "confirmed_btn": "Confirmed",
+    "confirm_success": "Thank you! Accessibility confirmed.",
+    "already_confirmed": "You have already confirmed accessibility here.",
+    "login_required": "Please sign in to confirm accessibility.",
+    "sign_in_link": "Go to Sign In"
   }
 }

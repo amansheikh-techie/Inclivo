@@ -1,0 +1,170 @@
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+from app.main import app
+
+
+class _FakeQuery:
+    def __init__(self, state: dict, table_name: str):
+        self.state = state
+        self.table_name = table_name
+        self._op = "select"
+        self._filters: dict[str, object] = {}
+        self._payload = None
+
+    def select(self, *_args, **_kwargs):
+        self._op = "select"
+        return self
+
+    def eq(self, column: str, value: object):
+        self._filters[column] = value
+        return self
+
+    def insert(self, payload: dict):
+        self._op = "insert"
+        self._payload = payload
+        return self
+
+    def update(self, payload: dict):
+        self._op = "update"
+        self._payload = payload
+        return self
+
+    def execute(self):
+        if self.table_name == "places":
+            rows = self.state["places"]
+            if self._op == "select":
+                matched = [
+                    dict(r)
+                    for r in rows
+                    if all(r.get(k) == v for k, v in self._filters.items())
+                ]
+                return SimpleNamespace(data=matched)
+            if self._op == "update":
+                updated = []
+                for row in rows:
+                    if all(row.get(k) == v for k, v in self._filters.items()):
+                        row.update(self._payload)
+                        updated.append(dict(row))
+                return SimpleNamespace(data=updated)
+
+        if self.table_name == "place_verifications":
+            if self._op == "insert":
+                place_id = self._payload["place_id"]
+                user_id = self._payload["user_id"]
+                key = (place_id, user_id)
+                if key in self.state["place_verifications"]:
+                    err = Exception(
+                        'duplicate key value violates unique constraint "place_verifications_unique_user_place" (23505)'
+                    )
+                    err.code = "23505"
+                    raise err
+                self.state["place_verifications"].add(key)
+                return SimpleNamespace(data=[dict(self._payload)])
+
+        raise AssertionError(f"Unexpected query {self._op} on {self.table_name}")
+
+
+class _FakeSupabase:
+    def __init__(self, places: list[dict], users_by_token: dict[str, str]):
+        self.state = {
+            "places": places,
+            "place_verifications": set(),
+        }
+        self._users_by_token = users_by_token
+        self.auth = MagicMock()
+        self.auth.get_user.side_effect = self._get_user
+
+    def _get_user(self, token: str):
+        user_id = self._users_by_token.get(token)
+        if not user_id:
+            raise ValueError("Invalid token")
+        return SimpleNamespace(user=SimpleNamespace(id=user_id))
+
+    def table(self, name: str):
+        return _FakeQuery(self.state, name)
+
+
+def _sample_place(place_id: str = "place-1", verified_count: int = 2) -> dict:
+    return {
+        "id": place_id,
+        "name": "Salar Jung Museum",
+        "category": "Museum",
+        "lat": 17.3713,
+        "lng": 78.4804,
+        "address": "Darulshifa, Hyderabad",
+        "has_ramp": True,
+        "has_elevator": True,
+        "accessible_parking": True,
+        "wheelchair_friendly": True,
+        "quiet": True,
+        "rating": 4.8,
+        "verified_count": verified_count,
+        "last_verified_at": None,
+        "source": "in-person survey",
+    }
+
+
+def test_verify_place_requires_authentication(client):
+    app.state.limiter._storage.reset()
+    res = client.post("/api/places/place-1/verify")
+
+    assert res.status_code == 401
+    body = res.json()
+    assert set(body.keys()) == {"error"}
+    assert body["error"]["code"] == "UNAUTHORIZED"
+
+
+def test_verify_place_increments_count_and_blocks_duplicate(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeSupabase(
+        places=[_sample_place("place-1", verified_count=2)],
+        users_by_token={"token-user-a": "user-a"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.places.get_supabase", lambda: fake_db)
+
+    first = client.post(
+        "/api/places/place-1/verify",
+        headers={"Authorization": "Bearer token-user-a"},
+    )
+    assert first.status_code == 200
+    payload = first.json()
+    assert payload["place_id"] == "place-1"
+    assert payload["verified_count"] == 3
+    assert payload["last_verified_at"]
+
+    # Confirm persisted state shows up in GET /api/places
+    listed = client.get("/api/places")
+    assert listed.status_code == 200
+    assert listed.json()[0]["verified_count"] == 3
+    assert listed.json()[0]["last_verified_at"] == payload["last_verified_at"]
+    assert listed.json()[0]["source"] == "in-person survey"
+
+    # Second verify by the same user returns 409 CONFLICT in unified error shape
+    duplicate = client.post(
+        "/api/places/place-1/verify",
+        headers={"Authorization": "Bearer token-user-a"},
+    )
+    assert duplicate.status_code == 409
+    err = duplicate.json()
+    assert err["error"]["code"] == "CONFLICT"
+    assert "already" in err["error"]["message"].lower()
+    assert fake_db.state["places"][0]["verified_count"] == 3
+
+
+def test_verify_place_returns_not_found_for_missing_place(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeSupabase(
+        places=[],
+        users_by_token={"token-user-a": "user-a"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.places.get_supabase", lambda: fake_db)
+
+    res = client.post(
+        "/api/places/does-not-exist/verify",
+        headers={"Authorization": "Bearer token-user-a"},
+    )
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "NOT_FOUND"

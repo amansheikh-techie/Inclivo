@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { api, useDemoData, type Place } from '../lib/api'
+import { useAuthSession } from '../hooks/useAuthSession'
 import { useGeolocation } from '../hooks/useGeolocation'
 import { MapView } from '../components/MapView'
 import { PlaceCard } from '../components/PlaceCard'
@@ -25,6 +26,7 @@ import {
 
 export function Places() {
   const { t } = useTranslation()
+  const { isAuthenticated } = useAuthSession()
   const { coords, hasLocation, loading: geoLoading, getLocation } = useGeolocation()
   const isDemo = useDemoData()
 
@@ -92,6 +94,19 @@ export function Places() {
     else if (featureKey === 'parking') setFilterParking((v) => !v)
     else if (featureKey === 'quiet') setFilterQuiet((v) => !v)
   }, [])
+
+  const handlePlaceVerified = useCallback(
+    (placeId: string, verifiedCount: number, lastVerifiedAt: string | null) => {
+      setPlaces((prev) =>
+        prev.map((item) =>
+          item.id === placeId
+            ? { ...item, verified_count: verifiedCount, last_verified_at: lastVerifiedAt }
+            : item
+        )
+      )
+    },
+    []
+  )
 
   const clearFilters = () => {
     setFilterWheelchair(false)
@@ -245,6 +260,8 @@ export function Places() {
                     activeFilters={activeFilters}
                     onToggleFeature={toggleFeature}
                     isSelected
+                    isAuthenticated={isAuthenticated}
+                    onVerified={handlePlaceVerified}
                   />
                 ) : (
                   <Card>
@@ -273,6 +290,8 @@ export function Places() {
                   onToggleFeature={toggleFeature}
                   isSelected={p.id === selectedPlaceId}
                   onSelect={() => setSelectedPlaceId(p.id)}
+                  isAuthenticated={isAuthenticated}
+                  onVerified={handlePlaceVerified}
                 />
               ))}
             </div>

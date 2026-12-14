@@ -1,6 +1,7 @@
 from fastapi import HTTPException, status
 from app.core.supabase import get_supabase
 from app.services.scoring import compute_accessibility_score, filter_by_radius
+from app.services.verification import verify_entity
 
 
 def _enrich_place(row: dict) -> dict:
@@ -44,4 +45,19 @@ def get_place(place_id: str) -> dict:
             detail="Place not found",
         )
     return _enrich_place(rows[0])
+
+
+def verify_place(place_id: str, user_id: str) -> dict:
+    """Confirm accessibility for a place once per authenticated user."""
+    result = verify_entity(
+        supabase=get_supabase(),
+        entity_table="places",
+        verification_table="place_verifications",
+        fk_column="place_id",
+        entity_id=place_id,
+        user_id=user_id,
+        not_found_detail="Place not found",
+        duplicate_detail="You have already verified this place",
+    )
+    return {"place_id": place_id, **result}
 

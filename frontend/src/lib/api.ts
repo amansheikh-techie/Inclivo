@@ -277,6 +277,15 @@ export interface Place {
   rating: number | null
   address: string | null
   distance_km: number | null
+  verified_count?: number
+  last_verified_at?: string | null
+  source?: string | null
+}
+
+export interface PlaceVerifyResult {
+  place_id: string
+  verified_count: number
+  last_verified_at: string
 }
 
 export interface Washroom {
@@ -289,6 +298,15 @@ export interface Washroom {
   last_verified: string | null
   address: string | null
   distance_km: number | null
+  verified_count?: number
+  last_verified_at?: string | null
+  source?: string | null
+}
+
+export interface PlaceVerifyResult {
+  place_id: string
+  verified_count: number
+  last_verified_at: string
 }
 
 export interface Scheme {
@@ -360,6 +378,9 @@ const normalizedPlacesFallback: Place[] = placesMock.map((p) => {
     rating: null,
     address: p.address ?? null,
     distance_km: null,
+    verified_count: 0,
+    last_verified_at: null,
+    source: null,
   }
 })
 
@@ -402,6 +423,9 @@ export const api = {
       : ''
     return fetchApi<Place[]>(`/api/places${qs}`, {}, normalizedPlacesFallback)
   },
+
+  verifyPlace: (id: string) =>
+    fetchApi<PlaceVerifyResult>(`/api/places/${id}/verify`, { method: 'POST' }),
 
   getWashrooms: (params?: { lat?: number; lng?: number; radius_km?: number }) => {
     const qs = params

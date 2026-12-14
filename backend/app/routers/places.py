@@ -1,5 +1,6 @@
-from fastapi import APIRouter
-from app.schemas.places import PlaceOut
+from fastapi import APIRouter, Depends
+from app.core.auth import get_current_user
+from app.schemas.places import PlaceOut, PlaceVerifyOut
 from app.services import places as places_service
 
 router = APIRouter(prefix="/places", tags=["places"])
@@ -31,4 +32,9 @@ def get_places(
 @router.get("/{place_id}", response_model=PlaceOut)
 def get_place(place_id: str):
     return places_service.get_place(place_id)
+
+
+@router.post("/{place_id}/verify", response_model=PlaceVerifyOut)
+def verify_place(place_id: str, user_id: str = Depends(get_current_user)):
+    return places_service.verify_place(place_id=place_id, user_id=user_id)
 

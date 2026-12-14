@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel
 
 
@@ -14,7 +15,16 @@ class PlaceOut(BaseModel):
     wheelchair_friendly: bool = False
     quiet: bool = False
     rating: float | None = None
+    verified_count: int = 0
+    last_verified_at: datetime | None = None
+    source: str | None = None
     accessibility_score: int
     score_breakdown: list[str]
     distance_km: float | None = None
+
+
+class PlaceVerifyOut(BaseModel):
+    place_id: str
+    verified_count: int
+    last_verified_at: datetime
 
