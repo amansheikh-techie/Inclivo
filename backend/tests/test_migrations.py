@@ -5,6 +5,7 @@ MIGRATIONS_DIR = (
 )
 MIGRATION_PATH = MIGRATIONS_DIR / "20261208000001_add_place_verification.sql"
 WRONG_DATA_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000001_add_wrong_data_reports.sql"
+WASHROOM_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000002_add_washroom_verification.sql"
 
 
 def test_place_verification_migration_defines_columns_and_rls():
@@ -44,3 +45,17 @@ def test_wrong_data_reports_migration_enforces_admin_only_select():
     assert "for select" in sql
     assert "'admin'" in sql
     assert "using (true)" not in sql
+
+
+def test_washroom_verification_migration_defines_columns_and_rls():
+    assert WASHROOM_MIGRATION_PATH.is_file(), f"Missing migration file: {WASHROOM_MIGRATION_PATH}"
+    sql = WASHROOM_MIGRATION_PATH.read_text(encoding="utf-8").lower()
+
+    assert "alter table public.washrooms" in sql
+    assert "verified_count integer not null default 0" in sql
+    assert "last_verified_at timestamptz" in sql
+    assert "create table if not exists public.washroom_verifications" in sql
+    assert "unique (washroom_id, user_id)" in sql
+    assert "with check (auth.uid() = user_id)" in sql
+    assert "create table if not exists public.washroom_data_reports" in sql
+    assert "'admin'" in sql

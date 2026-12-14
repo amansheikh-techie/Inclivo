@@ -6,7 +6,8 @@ import './i18n'
 import en from './i18n/en.json'
 import { PlaceCard } from './components/PlaceCard'
 import { VerificationBadge } from './components/VerificationBadge'
-import { ApiError, api, resetApiState, type Place } from './lib/api'
+import { WashroomCard } from './components/WashroomCard'
+import { ApiError, api, resetApiState, type Place, type Washroom } from './lib/api'
 
 const samplePlace: Place = {
   id: 'place-1',
@@ -258,5 +259,97 @@ describe('Report wrong data flow (P2-6)', () => {
       note: 'Ramp removed during work',
     })
     expect(screen.getByRole('status')).toHaveTextContent(en.verification.report_success)
+  })
+})
+
+const sampleWashroom: Washroom = {
+  id: 'w-1',
+  name: 'HITEC City Metro Station Restroom',
+  lat: 17.4474,
+  lng: 78.3762,
+  cleanliness_rating: 4.8,
+  verified: false,
+  last_verified: null,
+  address: 'Concourse Level, HITEC City Metro',
+  distance_km: 0.7,
+  verified_count: 0,
+  last_verified_at: null,
+  source: null,
+}
+
+describe('Washroom verification reuse (P2-7)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetApiState()
+  })
+
+  it('reuses confirm button, badge updates, and wrong-data report flow on WashroomCard', async () => {
+    vi.spyOn(api, 'verifyWashroom').mockResolvedValue({
+      washroom_id: 'w-1',
+      verified_count: 1,
+      last_verified_at: '2026-12-14T13:50:00+00:00',
+      verified: true,
+    })
+    const reportSpy = vi.spyOn(api, 'reportWrongWashroomData').mockResolvedValue({
+      id: 'wdr-1',
+      washroom_id: 'w-1',
+      reason: 'closed_or_moved',
+      note: null,
+      created_at: '2026-12-14T13:51:00+00:00',
+    })
+
+    function StatefulWashroomHarness() {
+      const [washroom, setWashroom] = useState<Washroom>(sampleWashroom)
+      return (
+        <MemoryRouter>
+          <WashroomCard
+            washroom={washroom}
+            isAuthenticated={true}
+            onVerified={(_id, verifiedCount, lastVerifiedAt) =>
+              setWashroom((prev) => ({
+                ...prev,
+                verified: true,
+                verified_count: verifiedCount,
+                last_verified_at: lastVerifiedAt,
+              }))
+            }
+          />
+        </MemoryRouter>
+      )
+    }
+
+    render(<StatefulWashroomHarness />)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent(
+      en.verification.not_verified_yet
+    )
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: new RegExp(en.verification.confirm_btn, 'i'),
+        })
+      )
+    })
+
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 1 person')
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(en.verification.report_wrong_btn, 'i'),
+      })
+    )
+    fireEvent.change(screen.getByLabelText(en.verification.report_reason_label), {
+      target: { value: 'closed_or_moved' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: en.verification.report_submit }))
+    })
+
+    expect(reportSpy).toHaveBeenCalledWith('w-1', {
+      reason: 'closed_or_moved',
+      note: undefined,
+    })
+    expect(screen.getByText(en.verification.report_success)).toHaveAttribute('role', 'status')
   })
 })

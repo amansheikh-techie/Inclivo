@@ -8,6 +8,7 @@ import {
   Star,
 } from 'lucide-react'
 import { api, useDemoData, type Washroom } from '../lib/api'
+import { useAuthSession } from '../hooks/useAuthSession'
 import { useGeolocation } from '../hooks/useGeolocation'
 import { MapView } from '../components/MapView'
 import { WashroomCard } from '../components/WashroomCard'
@@ -25,6 +26,7 @@ type SortKey = 'rating' | 'verified' | 'distance'
 
 export function Washrooms() {
   const { t } = useTranslation()
+  const { isAuthenticated } = useAuthSession()
   const { coords, hasLocation, loading: geoLoading, getLocation } = useGeolocation()
   const isDemo = useDemoData()
 
@@ -69,6 +71,26 @@ export function Washrooms() {
       active = false
     }
   }, [hasLocation, coords.lat, coords.lng])
+
+  const handleWashroomVerified = useCallback(
+    (washroomId: string, verifiedCount: number, lastVerifiedAt: string | null) => {
+      const todayDate = lastVerifiedAt ? lastVerifiedAt.slice(0, 10) : null
+      setWashrooms((prev) =>
+        prev.map((item) =>
+          item.id === washroomId
+            ? {
+                ...item,
+                verified: true,
+                verified_count: verifiedCount,
+                last_verified_at: lastVerifiedAt,
+                last_verified: todayDate ?? item.last_verified,
+              }
+            : item
+        )
+      )
+    },
+    []
+  )
 
   const filtered = washrooms
     .filter((w) => (verifiedOnly ? w.verified : true))
@@ -208,6 +230,8 @@ export function Washrooms() {
                     washroom={selectedWashroom}
                     isVerifiedFilterActive={verifiedOnly}
                     isSelected
+                    isAuthenticated={isAuthenticated}
+                    onVerified={handleWashroomVerified}
                   />
                 ) : (
                   <Card>
@@ -235,6 +259,8 @@ export function Washrooms() {
                   isVerifiedFilterActive={verifiedOnly}
                   isSelected={w.id === selectedId}
                   onSelect={() => setSelectedId(w.id)}
+                  isAuthenticated={isAuthenticated}
+                  onVerified={handleWashroomVerified}
                 />
               ))}
             </div>

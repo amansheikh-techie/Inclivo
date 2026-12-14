@@ -299,6 +299,7 @@ export type WrongDataReason =
 export interface WrongDataReportResult {
   id: string
   place_id?: string
+  washroom_id?: string
   reason: WrongDataReason
   note: string | null
   created_at: string | null
@@ -314,6 +315,16 @@ export interface Washroom {
   last_verified: string | null
   address: string | null
   distance_km: number | null
+  verified_count?: number
+  last_verified_at?: string | null
+  source?: string | null
+}
+
+export interface WashroomVerifyResult {
+  washroom_id: string
+  verified_count: number
+  last_verified_at: string
+  verified?: boolean
 }
 
 export interface Scheme {
@@ -401,6 +412,9 @@ const normalizedWashroomsFallback: Washroom[] = washroomsMock.map((w) => ({
   last_verified: w.last_verified ?? null,
   address: w.address ?? null,
   distance_km: null,
+  verified_count: 0,
+  last_verified_at: null,
+  source: null,
 }))
 
 const normalizedSchemesFallback: Scheme[] = schemesMock.map((s) => ({
@@ -452,6 +466,15 @@ export const api = {
       : ''
     return fetchApi<Washroom[]>(`/api/washrooms${qs}`, {}, normalizedWashroomsFallback)
   },
+
+  verifyWashroom: (id: string) =>
+    fetchApi<WashroomVerifyResult>(`/api/washrooms/${id}/verify`, { method: 'POST' }),
+
+  reportWrongWashroomData: (id: string, payload: { reason: WrongDataReason; note?: string }) =>
+    fetchApi<WrongDataReportResult>(`/api/washrooms/${id}/report-wrong-data`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   getSchemes: (params?: { q?: string; type?: string; state?: string; lang?: string }) => {
     const qs = params
