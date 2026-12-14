@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { api, type Place } from '../lib/api'
 import { Card } from './ui'
+import { VerificationBadge } from './VerificationBadge'
 import { VerifyAccessibilityButton } from './VerifyAccessibilityButton'
 
 interface PlaceCardProps {
@@ -98,18 +99,21 @@ export function PlaceCard({
             </h3>
           </div>
 
-          <span
-            data-accent-fill={highScore ? 'true' : undefined}
-            className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-              highScore
-                ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
-            }`}
-            aria-label={`${t('places.accessibility_score')}: ${place.accessibility_score}/100`}
-          >
-            <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{place.accessibility_score}/100</span>
-          </span>
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-1.5">
+            <span
+              data-accent-fill={highScore ? 'true' : undefined}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                highScore
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                  : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
+              }`}
+              aria-label={`${t('places.accessibility_score')}: ${place.accessibility_score}/100`}
+            >
+              <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{place.accessibility_score}/100</span>
+            </span>
+            <VerificationBadge count={place.verified_count ?? 0} />
+          </div>
         </div>
 
         {(place.address || place.distance_km != null || place.rating != null) && (

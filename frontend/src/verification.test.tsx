@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import './i18n'
 import en from './i18n/en.json'
 import { PlaceCard } from './components/PlaceCard'
+import { VerificationBadge } from './components/VerificationBadge'
 import { ApiError, api, resetApiState, type Place } from './lib/api'
 
 const samplePlace: Place = {
@@ -130,5 +132,78 @@ describe('Place crowd verification UI (P2-4)', () => {
 
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent(en.verification.already_confirmed)
+  })
+})
+
+describe('Place verification badge (P2-5)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetApiState()
+  })
+
+  it('displays "Not verified yet" when count is 0 and keeps score breakdown unchanged', () => {
+    render(
+      <MemoryRouter>
+        <PlaceCard place={{ ...samplePlace, verified_count: 0 }} />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent(
+      en.verification.not_verified_yet
+    )
+    expect(screen.getByText('95/100')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Ramp (+30) • Elevator (+25) • Accessible parking (+20) • Wheelchair friendly (+25)'
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('displays singular and plural "Verified by N" labels matching verified_count', () => {
+    const { rerender } = render(<VerificationBadge count={1} />)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 1 person')
+
+    rerender(<VerificationBadge count={5} />)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 5 people')
+  })
+
+  it('updates the badge count after confirming accessibility', async () => {
+    vi.spyOn(api, 'verifyPlace').mockResolvedValue({
+      place_id: 'place-1',
+      verified_count: 3,
+      last_verified_at: '2026-12-14T13:30:00+00:00',
+    })
+
+    function StatefulPlaceHarness() {
+      const [place, setPlace] = useState<Place>(samplePlace)
+      return (
+        <MemoryRouter>
+          <PlaceCard
+            place={place}
+            isAuthenticated={true}
+            onVerified={(_id, verifiedCount, lastVerifiedAt) =>
+              setPlace((prev) => ({
+                ...prev,
+                verified_count: verifiedCount,
+                last_verified_at: lastVerifiedAt,
+              }))
+            }
+          />
+        </MemoryRouter>
+      )
+    }
+
+    render(<StatefulPlaceHarness />)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 2 people')
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: new RegExp(en.verification.confirm_btn, 'i'),
+        })
+      )
+    })
+
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 3 people')
   })
 })

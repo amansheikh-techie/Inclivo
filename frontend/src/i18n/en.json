@@ -337,6 +337,9 @@
     "confirm_success": "Thank you! Accessibility confirmed.",
     "already_confirmed": "You have already confirmed accessibility here.",
     "login_required": "Please sign in to confirm accessibility.",
-    "sign_in_link": "Go to Sign In"
+    "sign_in_link": "Go to Sign In",
+    "verified_by": "Verified by {{count}} people",
+    "verified_by_one": "Verified by 1 person",
+    "not_verified_yet": "Not verified yet"
   }
 }
