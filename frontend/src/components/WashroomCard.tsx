@@ -43,45 +43,43 @@ export function WashroomCard({
           : 'hover:border-[var(--border-hover,var(--action))]'
       }`}
     >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-bold text-[var(--ink)] leading-snug">
-            {onSelect ? (
-              <button
-                type="button"
-                onClick={onSelect}
-                aria-pressed={Boolean(isSelected)}
-                className="text-left cursor-pointer rounded-lg hover:underline"
-              >
-                {washroom.name}
-              </button>
-            ) : (
-              washroom.name
-            )}
-          </h3>
-
-          <div className="shrink-0 flex flex-wrap items-center justify-end gap-1.5">
-            <span
-              data-accent-fill={washroom.verified ? 'true' : undefined}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all duration-150 ${
-                isVerifiedHighlighted
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--primary)] shadow-md ring-2 ring-[var(--action)] scale-[1.03]'
-                  : washroom.verified
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                    : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
-              }`}
+      <div className="space-y-3 min-w-0">
+        <h3 className="text-lg font-bold text-[var(--ink)] leading-snug break-words">
+          {onSelect ? (
+            <button
+              type="button"
+              onClick={onSelect}
+              aria-pressed={Boolean(isSelected)}
+              className="text-left cursor-pointer rounded-lg hover:underline"
             >
-              {washroom.verified ? (
-                <BadgeCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {washroom.verified ? t('washrooms.verified') : t('washrooms.unverified')}
-              </span>
+              {washroom.name}
+            </button>
+          ) : (
+            washroom.name
+          )}
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            data-accent-fill={washroom.verified ? 'true' : undefined}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all duration-150 ${
+              isVerifiedHighlighted
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--primary)] shadow-md ring-2 ring-[var(--action)] scale-[1.03]'
+                : washroom.verified
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                  : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
+            }`}
+          >
+            {washroom.verified ? (
+              <BadgeCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {washroom.verified ? t('washrooms.verified') : t('washrooms.unverified')}
             </span>
-            <VerificationBadge count={washroom.verified_count ?? 0} />
-          </div>
+          </span>
+          <VerificationBadge count={washroom.verified_count ?? 0} />
         </div>
 
         <p className="inline-flex items-start gap-1.5 text-xs text-[var(--ink-muted)]">

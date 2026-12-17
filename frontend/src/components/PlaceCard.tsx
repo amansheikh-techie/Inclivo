@@ -78,43 +78,41 @@ export function PlaceCard({
           : 'hover:border-[var(--border-hover,var(--action))]'
       }`}
     >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-text)]">
-              {place.category}
-            </span>
-            <h3 className="text-lg font-bold text-[var(--ink)] leading-snug mt-0.5">
-              {onSelect ? (
-                <button
-                  type="button"
-                  onClick={onSelect}
-                  aria-pressed={Boolean(isSelected)}
-                  className="text-left cursor-pointer rounded-lg hover:underline"
-                >
-                  {place.name}
-                </button>
-              ) : (
-                place.name
-              )}
-            </h3>
-          </div>
+      <div className="space-y-3 min-w-0">
+        <div className="min-w-0">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-text)]">
+            {place.category}
+          </span>
+          <h3 className="text-lg font-bold text-[var(--ink)] leading-snug mt-0.5 break-words">
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={onSelect}
+                aria-pressed={Boolean(isSelected)}
+                className="text-left cursor-pointer rounded-lg hover:underline"
+              >
+                {place.name}
+              </button>
+            ) : (
+              place.name
+            )}
+          </h3>
+        </div>
 
-          <div className="shrink-0 flex flex-wrap items-center justify-end gap-1.5">
-            <span
-              data-accent-fill={highScore ? 'true' : undefined}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                highScore
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                  : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
-              }`}
-              aria-label={`${t('places.accessibility_score')}: ${place.accessibility_score}/100`}
-            >
-              <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{place.accessibility_score}/100</span>
-            </span>
-            <VerificationBadge count={place.verified_count ?? 0} />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            data-accent-fill={highScore ? 'true' : undefined}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+              highScore
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                : 'bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]'
+            }`}
+            aria-label={`${t('places.accessibility_score')}: ${place.accessibility_score}/100`}
+          >
+            <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{place.accessibility_score}/100</span>
+          </span>
+          <VerificationBadge count={place.verified_count ?? 0} />
         </div>
 
         {(place.address || place.distance_km != null || place.rating != null) && (

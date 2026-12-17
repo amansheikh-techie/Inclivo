@@ -19,7 +19,7 @@ export function VerificationBadge({ count = 0 }: VerificationBadgeProps) {
   return (
     <span
       data-testid="verification-badge"
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]"
+      className="max-w-full inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]"
     >
       {isVerified ? (
         <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
