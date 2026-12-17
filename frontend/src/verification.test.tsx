@@ -7,7 +7,13 @@ import en from './i18n/en.json'
 import { PlaceCard } from './components/PlaceCard'
 import { VerificationBadge } from './components/VerificationBadge'
 import { WashroomCard } from './components/WashroomCard'
+import { Places } from './pages/Places'
+import * as authHook from './hooks/useAuthSession'
 import { ApiError, api, resetApiState, type Place, type Washroom } from './lib/api'
+
+vi.mock('./components/MapView', () => ({
+  MapView: () => <div data-testid="mock-map" />,
+}))
 
 const samplePlace: Place = {
   id: 'place-1',
@@ -351,5 +357,113 @@ describe('Washroom verification reuse (P2-7)', () => {
       note: undefined,
     })
     expect(screen.getByText(en.verification.report_success)).toHaveAttribute('role', 'status')
+  })
+})
+
+describe('P2-8: Verification correctness & edge cases', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetApiState()
+  })
+
+  it('blocks logged-out users on WashroomCard with login prompt and zero API calls', () => {
+    const verifySpy = vi.spyOn(api, 'verifyWashroom')
+
+    render(
+      <MemoryRouter>
+        <WashroomCard washroom={sampleWashroom} isAuthenticated={false} />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(en.verification.confirm_btn, 'i'),
+      })
+    )
+
+    expect(verifySpy).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(en.verification.login_required)
+    expect(screen.getByRole('link', { name: en.verification.sign_in_link })).toHaveAttribute(
+      'href',
+      '/passport'
+    )
+  })
+
+  it('keeps badge count unchanged on 409 duplicate and 401 unauthorized responses', async () => {
+    vi.spyOn(api, 'verifyPlace')
+      .mockRejectedValueOnce(new ApiError(409, 'CONFLICT', 'Already verified'))
+      .mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Expired session'))
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <PlaceCard place={{ ...samplePlace, verified_count: 2 }} isAuthenticated={true} />
+      </MemoryRouter>
+    )
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: new RegExp(en.verification.confirm_btn, 'i') })
+      )
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(en.verification.already_confirmed)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 2 people')
+
+    rerender(
+      <MemoryRouter>
+        <PlaceCard
+          key="fresh-card"
+          place={{ ...samplePlace, id: 'place-2', verified_count: 4 }}
+          isAuthenticated={true}
+        />
+      </MemoryRouter>
+    )
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: new RegExp(en.verification.confirm_btn, 'i') })
+      )
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(en.verification.login_required)
+    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Verified by 4 people')
+  })
+
+  it('increments verified_count by exactly 1 across Selected and List cards on Places page', async () => {
+    vi.spyOn(authHook, 'useAuthSession').mockReturnValue({
+      isAuthenticated: true,
+      authLoading: false,
+    })
+    vi.spyOn(api, 'getPlaces').mockResolvedValue([{ ...samplePlace, verified_count: 2 }])
+    const verifySpy = vi.spyOn(api, 'verifyPlace').mockResolvedValue({
+      place_id: 'place-1',
+      verified_count: 3,
+      last_verified_at: '2026-12-17T11:10:00+00:00',
+    })
+
+    await act(async () => {
+      render(
+        <MemoryRouter>
+          <Places />
+        </MemoryRouter>
+      )
+    })
+
+    const badgesBefore = screen.getAllByTestId('verification-badge')
+    expect(badgesBefore.length).toBeGreaterThanOrEqual(1)
+    for (const badge of badgesBefore) {
+      expect(badge).toHaveTextContent('Verified by 2 people')
+    }
+
+    const confirmButtons = screen.getAllByRole('button', {
+      name: new RegExp(en.verification.confirm_btn, 'i'),
+    })
+    await act(async () => {
+      fireEvent.click(confirmButtons[0])
+    })
+
+    expect(verifySpy).toHaveBeenCalledTimes(1)
+    const badgesAfter = screen.getAllByTestId('verification-badge')
+    for (const badge of badgesAfter) {
+      expect(badge).toHaveTextContent('Verified by 3 people')
+    }
   })
 })

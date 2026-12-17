@@ -59,3 +59,5 @@ def test_washroom_verification_migration_defines_columns_and_rls():
     assert "with check (auth.uid() = user_id)" in sql
     assert "create table if not exists public.washroom_data_reports" in sql
     assert "'admin'" in sql
+    assert "for update" not in sql
+    assert "for delete" not in sql

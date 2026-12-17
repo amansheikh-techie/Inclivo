@@ -237,3 +237,51 @@ def test_report_wrong_data_saves_report_and_is_not_readable(client, monkeypatch)
     # Public users cannot GET submitted wrong-data reports through the API
     get_res = client.get("/api/places/place-1/report-wrong-data")
     assert get_res.status_code in (404, 405)
+
+
+def test_verify_place_rejects_invalid_token_and_cannot_edit_other_users(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeSupabase(
+        places=[_sample_place("place-1", verified_count=0)],
+        users_by_token={"token-a": "user-a", "token-b": "user-b"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.places.get_supabase", lambda: fake_db)
+
+    # Logged-out / invalid Bearer token is rejected
+    bad_auth = client.post(
+        "/api/places/place-1/verify",
+        headers={"Authorization": "Bearer tampered-token"},
+    )
+    assert bad_auth.status_code == 401
+    assert bad_auth.json()["error"]["code"] == "UNAUTHORIZED"
+
+    # User A verifies: count increments from 0 to exactly 1
+    res_a = client.post(
+        "/api/places/place-1/verify",
+        headers={"Authorization": "Bearer token-a"},
+    )
+    assert res_a.status_code == 200
+    assert res_a.json()["verified_count"] == 1
+
+    # User B sends forged body trying to overwrite User A: server ignores body and records User B separately (+1 -> 2)
+    res_b = client.post(
+        "/api/places/place-1/verify",
+        headers={"Authorization": "Bearer token-b"},
+        json={"user_id": "user-a", "verified_count": 999},
+    )
+    assert res_b.status_code == 200
+    assert res_b.json()["verified_count"] == 2
+    assert fake_db.state["place_verifications"] == {
+        ("place-1", "user-a"),
+        ("place-1", "user-b"),
+    }
+
+    # No PUT/PATCH/DELETE endpoint exists to alter or remove another user's verification
+    for method in ("put", "patch", "delete"):
+        res_edit = getattr(client, method)(
+            "/api/places/place-1/verify",
+            headers={"Authorization": "Bearer token-b"},
+        )
+        assert res_edit.status_code == 405
+    assert fake_db.state["places"][0]["verified_count"] == 2

@@ -184,3 +184,47 @@ def test_verify_washroom_rate_limited_and_reports_wrong_data(client, monkeypatch
         assert blocked.json()["error"]["code"] == "RATE_LIMITED"
     finally:
         app.state.limiter._storage.reset()
+
+
+def test_verify_washroom_blocks_invalid_token_and_prevents_editing_other_users(client, monkeypatch):
+    app.state.limiter._storage.reset()
+    fake_db = _FakeWashroomSupabase(
+        washrooms=[_sample_washroom("w-1", verified_count=0)],
+        users_by_token={"token-a": "user-a", "token-b": "user-b"},
+    )
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.washrooms.get_supabase", lambda: fake_db)
+
+    bad_auth = client.post(
+        "/api/washrooms/w-1/verify",
+        headers={"Authorization": "Bearer invalid-token"},
+    )
+    assert bad_auth.status_code == 401
+    assert bad_auth.json()["error"]["code"] == "UNAUTHORIZED"
+
+    first = client.post(
+        "/api/washrooms/w-1/verify",
+        headers={"Authorization": "Bearer token-a"},
+    )
+    assert first.status_code == 200
+    assert first.json()["verified_count"] == 1
+
+    tamper = client.post(
+        "/api/washrooms/w-1/verify",
+        headers={"Authorization": "Bearer token-b"},
+        json={"user_id": "user-a", "verified_count": 50},
+    )
+    assert tamper.status_code == 200
+    assert tamper.json()["verified_count"] == 2
+    assert fake_db.state["washroom_verifications"] == {
+        ("w-1", "user-a"),
+        ("w-1", "user-b"),
+    }
+
+    for method in ("put", "patch", "delete"):
+        res_edit = getattr(client, method)(
+            "/api/washrooms/w-1/verify",
+            headers={"Authorization": "Bearer token-b"},
+        )
+        assert res_edit.status_code == 405
+    assert fake_db.state["washrooms"][0]["verified_count"] == 2
