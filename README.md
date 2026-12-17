@@ -64,8 +64,8 @@ One platform, many tools: accessible by design, multilingual, and AI-powered.
 
 | Tool | Screenshot |
 | --- | --- |
-| **Accessible Place Finder** | ![Accessible Place Finder showing Hyderabad OpenStreetMap, accessibility amenity filters, and selected Charminar place score card](docs/screenshots/place-finder.png) |
-| **Accessible Washroom Finder** | ![Accessible Washroom Finder showing map markers, sort and verification filters, and HITEC City Metro Station restroom rating](docs/screenshots/washroom-finder.png) |
+| **Accessible Place Finder** | ![Accessible Place Finder showing Hyderabad OpenStreetMap, 42 accessible places, Charminar score card, and verification badge](docs/screenshots/place-finder.png) |
+| **Accessible Washroom Finder** | ![Accessible Washroom Finder showing map markers, verification filters, Rajiv Gandhi International Airport restroom card, and crowd verification buttons](docs/screenshots/washroom-finder.png) |
 | **AI Assistant for Blind Users** | ![AI Assistant screen with voice microphone button, Describe Surroundings, Read Text OCR cards, and suggested prompts](docs/screenshots/ai-assistant.png) |
 | **Live Captions for Deaf Users** | ![Live Captions theater view with speech language selector, Start Captions control, text size options, and transcript export](docs/screenshots/live-captions.png) |
 | **Government Schemes Finder** | ![Government Schemes Finder showing search, disability and state filters, and welfare scheme cards such as ADIP, Aasara Pension, and UDID](docs/screenshots/schemes-finder.png) |
