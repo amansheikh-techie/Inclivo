@@ -466,4 +466,23 @@ describe('P2-8: Verification correctness & edge cases', () => {
       expect(badge).toHaveTextContent('Verified by 3 people')
     }
   })
+
+  it('serves all 30 collected Hyderabad places in offline fallback data (T2-9)', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
+      const req = api.getPlaces()
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30000)
+      })
+      const offlinePlaces = await req
+      expect(offlinePlaces.length).toBeGreaterThanOrEqual(35)
+      const sarath = offlinePlaces.find((p) => p.name === 'Sarath City Capital Mall')
+      const miyapur = offlinePlaces.find((p) => p.name === 'Miyapur Metro Station')
+      expect(sarath?.accessibility_score).toBe(100)
+      expect(miyapur?.accessibility_score).toBe(80)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
