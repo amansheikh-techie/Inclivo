@@ -6,6 +6,7 @@ MIGRATIONS_DIR = (
 MIGRATION_PATH = MIGRATIONS_DIR / "20261208000001_add_place_verification.sql"
 WRONG_DATA_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000001_add_wrong_data_reports.sql"
 WASHROOM_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000002_add_washroom_verification.sql"
+PASSPORT_MIGRATION_PATH = MIGRATIONS_DIR / "20261218000001_add_passport_preferences.sql"
 
 
 def test_place_verification_migration_defines_columns_and_rls():
@@ -61,3 +62,29 @@ def test_washroom_verification_migration_defines_columns_and_rls():
     assert "'admin'" in sql
     assert "for update" not in sql
     assert "for delete" not in sql
+
+
+def test_passport_preferences_migration_defines_owner_only_rls():
+    assert PASSPORT_MIGRATION_PATH.is_file(), f"Missing migration file: {PASSPORT_MIGRATION_PATH}"
+    sql = PASSPORT_MIGRATION_PATH.read_text(encoding="utf-8").lower()
+
+    assert "create table if not exists public.passport_preferences" in sql
+    for col in (
+        "user_id uuid primary key references auth.users(id)",
+        "text_size text",
+        "high_contrast boolean",
+        "dyslexia_font boolean",
+        "language text",
+        "needs text[]",
+        "captions_default boolean",
+        "emergency_contact_name text",
+        "emergency_contact_phone text",
+        "updated_at timestamptz",
+    ):
+        assert col in sql
+    assert "'vision', 'hearing', 'mobility', 'cognitive'" in sql
+    assert "diagnosis" not in sql
+    assert "medical" not in sql
+    assert "enable row level security" in sql
+    assert "using (true)" not in sql
+    assert sql.count("auth.uid() = user_id") >= 4
