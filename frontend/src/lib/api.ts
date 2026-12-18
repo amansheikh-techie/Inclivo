@@ -358,13 +358,21 @@ export interface ReportItem {
   created_at: string | null
 }
 
+export type PassportNeed = 'vision' | 'hearing' | 'mobility' | 'cognitive'
+export type PassportTextSize = 'normal' | 'large' | 'xlarge'
+export type PassportLanguage = 'en' | 'hi' | 'te' | 'ta'
+
 export interface PassportData {
-  mobility_needs: string | null
-  vision_needs: string | null
-  hearing_needs: string | null
-  preferred_language: string
-  font_size: string
-  sensory_mode: boolean
+  user_id?: string
+  text_size: PassportTextSize
+  high_contrast: boolean
+  dyslexia_font: boolean
+  language: PassportLanguage
+  needs: PassportNeed[]
+  captions_default: boolean
+  emergency_contact_name: string | null
+  emergency_contact_phone: string | null
+  updated_at?: string | null
 }
 
 export interface EmergencyContact {
@@ -568,16 +576,33 @@ export const api = {
 
   getPassport: () =>
     fetchApi<PassportData>('/api/passport', {}, {
-      mobility_needs: null,
-      vision_needs: null,
-      hearing_needs: null,
-      preferred_language: 'en',
-      font_size: 'medium',
-      sensory_mode: false,
+      text_size: 'normal',
+      high_contrast: false,
+      dyslexia_font: false,
+      language: 'en',
+      needs: [],
+      captions_default: false,
+      emergency_contact_name: null,
+      emergency_contact_phone: null,
     }),
 
   savePassport: (data: PassportData) =>
-    fetchApi<PassportData>('/api/passport', { method: 'PUT', body: JSON.stringify(data) }),
+    fetchApi<PassportData>('/api/passport', {
+      method: 'PUT',
+      body: JSON.stringify({
+        text_size: data.text_size,
+        high_contrast: data.high_contrast,
+        dyslexia_font: data.dyslexia_font,
+        language: data.language,
+        needs: data.needs,
+        captions_default: data.captions_default,
+        emergency_contact_name: data.emergency_contact_name?.trim() || null,
+        emergency_contact_phone: data.emergency_contact_phone?.trim() || null,
+      }),
+    }),
+
+  deletePassport: () =>
+    fetchApi<{ deleted: boolean; user_id: string }>('/api/passport', { method: 'DELETE' }),
 
   getContacts: () =>
     fetchApi<EmergencyContact[]>('/api/contacts', {}),
