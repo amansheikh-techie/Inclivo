@@ -362,7 +362,10 @@ export function Passport() {
             <div className="flex flex-wrap items-center gap-2">
               <SecondaryButton
                 type="button"
-                onClick={() => setShowOnboarding(true)}
+                onClick={() => {
+                  setToast(null)
+                  setShowOnboarding(true)
+                }}
               >
                 <Edit3 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('passport_onboarding.redo_btn')}</span>

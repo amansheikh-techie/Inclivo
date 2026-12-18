@@ -463,12 +463,20 @@ export function PassportOnboarding({
           </div>
 
           {step < TOTAL_STEPS - 1 ? (
-            <ActionButton type="button" onClick={() => goToStep(step + 1)}>
+            <ActionButton
+              key="onboarding-next"
+              type="button"
+              onClick={() => goToStep(step + 1)}
+            >
               <span>{t('passport_onboarding.next')}</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </ActionButton>
           ) : (
-            <ActionButton type="submit" disabled={saving}>
+            <ActionButton
+              key="onboarding-finish"
+              type="submit"
+              disabled={saving}
+            >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
               ) : (

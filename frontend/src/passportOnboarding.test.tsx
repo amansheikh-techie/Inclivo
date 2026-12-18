@@ -63,11 +63,15 @@ describe('Passport onboarding flow (P3-2)', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: en.passport_onboarding.text_large }))
     fireEvent.click(screen.getByRole('checkbox', { name: en.passport_onboarding.contrast_label }))
-    fireEvent.click(screen.getByRole('button', { name: en.passport_onboarding.next }))
+    const step3NextBtn = screen.getByRole('button', { name: en.passport_onboarding.next })
+    fireEvent.click(step3NextBtn)
 
-    // Step 4 of 4 includes privacy consent notice and optional contact
+    // Step 4 of 4 includes privacy consent notice and distinct submit button DOM node
     expect(screen.getByRole('status')).toHaveTextContent('Step 4 of 4')
     expect(screen.getByRole('note')).toHaveTextContent(en.passport_onboarding.consent_notice)
+    const finishBtn = screen.getByRole('button', { name: en.passport_onboarding.finish })
+    expect(finishBtn).not.toBe(step3NextBtn)
+    expect(onComplete).not.toHaveBeenCalled()
 
     fireEvent.change(screen.getByLabelText(en.passport_onboarding.contact_name), {
       target: { value: 'Asha' },
