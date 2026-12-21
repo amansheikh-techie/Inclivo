@@ -4,7 +4,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.limiter import limiter
-from app.routers import assistant, passport, places, reports, schemes, sos, washrooms
+from app.routers import assistant, passport, places, reports, schemes, simplify, sos, washrooms
 
 settings = get_settings()
 
@@ -33,6 +33,7 @@ for router in (
     washrooms.router,
     schemes.router,
     assistant.router,
+    simplify.router,
     reports.router,
     passport.router,
     sos.router,

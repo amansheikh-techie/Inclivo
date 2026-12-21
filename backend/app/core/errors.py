@@ -26,6 +26,14 @@ def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(_: Request, exc: StarletteHTTPException):
+        if exc.status_code == 503:
+            message = (
+                str(exc.detail)
+                if isinstance(exc.detail, str) and exc.detail.strip()
+                else "Service temporarily unavailable. Please try again shortly."
+            )
+            return _error_response(503, "SERVICE_UNAVAILABLE", message)
+
         if exc.status_code >= 500:
             return _error_response(exc.status_code, "INTERNAL_ERROR", "Internal server error")
 

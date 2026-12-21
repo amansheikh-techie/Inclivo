@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 
 class ChatRequest(BaseModel):
@@ -20,8 +20,8 @@ class OcrResponse(BaseModel):
 
 
 class SimplifyRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=8000)
-    lang: str = "en"
+    text: str = Field(..., min_length=1, max_length=2000)
+    lang: str = Field(default="en", validation_alias=AliasChoices("lang", "language"))
 
 
 class SimplifyResponse(BaseModel):

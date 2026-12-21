@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+from fastapi import HTTPException, status
 from google import genai
 from google.genai import types
 from app.config import get_settings
@@ -15,6 +16,15 @@ CHAT_SYSTEM_PROMPT = (
     "You are Inclivo, a concise, friendly assistant for people with disabilities. "
     "Reply in the user's language. Keep answers short and easy to speak aloud. "
     "If unsure, say so."
+)
+SIMPLIFY_SYSTEM_PROMPT = (
+    "Rewrite the provided text in short, simple sentences at about a grade 5 reading level "
+    "in the requested language. Keep every number, amount, percentage, age, name, date, URL, "
+    "and eligibility condition exactly as written. Never add new facts or assumptions. "
+    "Return only the rewritten text."
+)
+SIMPLIFY_UNAVAILABLE_MESSAGE = (
+    "Could not simplify this text right now. Please try again shortly."
 )
 CANNED_FAQ = (
     (("udid", "disability card", "id card"),
@@ -107,9 +117,15 @@ async def ocr_image(image_bytes: bytes, mime_type: str, lang: str = "en") -> tup
 
 
 async def simplify_text(text: str, lang: str = "en") -> str:
-    prompt = f"Explain this government scheme in simple words in {lang}:\n\n{text}"
-    reply = await _generate(prompt)
-    return reply or FALLBACK_MESSAGE
+    """Rewrite text in grade-5 plain language via Gemini without storing the input."""
+    prompt = f"Language: {lang}\n\nText to rewrite:\n{text}"
+    reply = await _generate(prompt, system_instruction=SIMPLIFY_SYSTEM_PROMPT)
+    if not reply:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=SIMPLIFY_UNAVAILABLE_MESSAGE,
+        )
+    return reply
 
 
 async def match_schemes_ai(user_answers: dict, schemes: list[dict]) -> list[dict] | None:
