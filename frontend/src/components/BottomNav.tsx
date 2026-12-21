@@ -16,7 +16,7 @@ const PRIMARY_MOBILE_ITEMS = [
   { to: '/captions', labelKey: 'nav.captions', icon: Captions },
 ]
 
-const MORE_ROUTES = new Set(['/washrooms', '/schemes', '/report', '/passport', '/about'])
+const MORE_ROUTES = new Set(['/washrooms', '/schemes', '/report', '/passport', '/settings', '/about'])
 
 export function BottomNav({ onOpenSensory }: BottomNavProps) {
   const { t } = useTranslation()

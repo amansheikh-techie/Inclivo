@@ -12,6 +12,7 @@
     "schemes": "Government Schemes",
     "report": "Report Issue",
     "passport": "Accessibility Passport",
+    "settings": "Settings",
     "about": "About",
     "more": "More",
     "more_tools": "More tools & pages",
@@ -408,5 +409,19 @@
     "summary_display": "Text & contrast",
     "summary_contact": "Emergency contact",
     "guest_badge": "Guest device profile"
+  },
+  "settings_ui": {
+    "title": "Accessibility Settings",
+    "subtitle": "Review, update, or delete your saved Accessibility Passport preferences at any time.",
+    "empty_title": "No saved Passport preferences yet",
+    "empty_desc": "Run the 4-step setup to customize text size, contrast, language, and live captions.",
+    "start_setup": "Start 4-Step Setup",
+    "edit_passport": "Change Passport Preferences",
+    "delete_passport": "Delete Passport",
+    "manage_account_link": "Manage sign-in & emergency contacts",
+    "auto_applied_note": "Passport settings apply automatically when Inclivo starts and after you sign in.",
+    "captions_auto_banner": "Live Captions opened automatically from your Accessibility Passport preferences.",
+    "guest_deleted": "Saved preferences removed from this device and default display modes restored.",
+    "account_deleted": "Saved preferences deleted from your account and this device."
   }
 }

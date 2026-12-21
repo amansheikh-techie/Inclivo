@@ -150,6 +150,10 @@ html[data-mode~="large-text"] {
   --font-scale: 125%;
 }
 
+html[data-text-size="xlarge"] {
+  --font-scale: 140%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

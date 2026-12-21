@@ -8,6 +8,7 @@ import {
   Home,
   Info,
   MapPin,
+  Settings,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/schemes', labelKey: 'nav.schemes', icon: FileText },
   { to: '/report', labelKey: 'nav.report', icon: Flag },
   { to: '/passport', labelKey: 'nav.passport', icon: Accessibility },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   { to: '/about', labelKey: 'nav.about', icon: Info },
 ]
 

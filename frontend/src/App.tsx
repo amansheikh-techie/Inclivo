@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from './components/BottomNav'
 import { SensoryDrawer } from './components/SensoryDrawer'
@@ -7,8 +7,14 @@ import { Sidebar } from './components/Sidebar'
 import { SOSButton } from './components/SOSButton'
 import { TopBar } from './components/TopBar'
 import { ColdStartBanner } from './components/ui'
-import { useSensoryMode } from './hooks/useSensoryMode'
-import { prewarmBackend } from './lib/api'
+import { useSensoryMode, type SensoryMode } from './hooks/useSensoryMode'
+import { api, prewarmBackend, type PassportData } from './lib/api'
+import { loadLocalPassport, saveLocalPassport } from './lib/passportStorage'
+import {
+  applyPassportSettings,
+  PASSPORT_CAPTIONS_AUTO_KEY,
+} from './lib/passportSettings'
+import { supabase } from './lib/supabase'
 import { Home } from './pages/Home'
 
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })))
@@ -18,11 +24,92 @@ const Passport = lazy(() => import('./pages/Passport').then((m) => ({ default: m
 const Places = lazy(() => import('./pages/Places').then((m) => ({ default: m.Places })))
 const Report = lazy(() => import('./pages/Report').then((m) => ({ default: m.Report })))
 const Schemes = lazy(() => import('./pages/Schemes').then((m) => ({ default: m.Schemes })))
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })))
 const Washrooms = lazy(() => import('./pages/Washrooms').then((m) => ({ default: m.Washrooms })))
+
+function PassportStartupSync({
+  setMode,
+}: {
+  setMode: (mode: SensoryMode, enabled: boolean) => void
+}) {
+  const { i18n } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+
+    const applyAndMaybeOpenCaptions = (data: PassportData) => {
+      const resolved = applyPassportSettings(data, {
+        setMode,
+        changeLanguage: (lng) => i18n.changeLanguage(lng),
+      })
+      if (
+        resolved.openCaptionsByDefault &&
+        location.pathname === '/' &&
+        !sessionStorage.getItem(PASSPORT_CAPTIONS_AUTO_KEY)
+      ) {
+        sessionStorage.setItem(PASSPORT_CAPTIONS_AUTO_KEY, '1')
+        navigate('/captions', { replace: true })
+      }
+    }
+
+    const local = loadLocalPassport()
+    if (local) {
+      applyAndMaybeOpenCaptions(local)
+    }
+
+    const client = supabase
+    if (!client) {
+      return () => {
+        active = false
+      }
+    }
+
+    const syncRemotePassport = () => {
+      api
+        .getPassport()
+        .then((remote) => {
+          if (!active || !remote.updated_at) return
+          const saved = saveLocalPassport(remote)
+          applyAndMaybeOpenCaptions(saved)
+        })
+        .catch(() => {
+          // Keep local/guest preferences active if backend is unreachable
+        })
+    }
+
+    client.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active && data.session?.access_token) {
+          syncRemotePassport()
+        }
+      })
+      .catch(() => {
+        // Ignore session read failures on startup
+      })
+
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      if (active && event === 'SIGNED_IN' && session?.access_token) {
+        syncRemotePassport()
+      }
+    })
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+    // Intentionally run once on app startup and listen to login events.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i18n, setMode])
+
+  return null
+}
 
 export default function App() {
   const { t } = useTranslation()
-  const { activeModes, toggleMode, resetModes, isModeActive } = useSensoryMode()
+  const { activeModes, toggleMode, setMode, resetModes, isModeActive } = useSensoryMode()
   const [isSensoryOpen, setIsSensoryOpen] = useState(false)
 
   const openSensory = useCallback(() => setIsSensoryOpen(true), [])
@@ -34,6 +121,7 @@ export default function App() {
 
   return (
     <Router>
+      <PassportStartupSync setMode={setMode} />
       <a
         href="#main-content"
         data-action-fill="true"
@@ -82,6 +170,7 @@ export default function App() {
                 <Route path="/schemes" element={<Schemes />} />
                 <Route path="/report" element={<Report />} />
                 <Route path="/passport" element={<Passport />} />
+                <Route path="/settings" element={<Settings />} />
                 <Route path="/about" element={<About />} />
               </Routes>
             </Suspense>

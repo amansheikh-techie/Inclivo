@@ -2,11 +2,22 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Globe, Info } from 'lucide-react'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
+import { loadLocalPassport } from '../lib/passportStorage'
+import { getSpeechLangForPassport, resolvePassportSettings } from '../lib/passportSettings'
 import { CaptionBox } from '../components/CaptionBox'
 
 export function Captions() {
   const { t } = useTranslation()
-  const [selectedLang, setSelectedLang] = useState('en-IN')
+  const [passportInfo] = useState(() => {
+    const saved = loadLocalPassport()
+    if (!saved) return { lang: 'en-IN', autoEnabled: false }
+    const resolved = resolvePassportSettings(saved)
+    return {
+      lang: getSpeechLangForPassport(resolved.language),
+      autoEnabled: resolved.openCaptionsByDefault,
+    }
+  })
+  const [selectedLang, setSelectedLang] = useState(passportInfo.lang)
 
   const {
     isListening,
@@ -76,6 +87,15 @@ export function Captions() {
           </select>
         </div>
       </header>
+
+      {passportInfo.autoEnabled && (
+        <p
+          role="status"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-xs font-semibold text-[var(--ink)]"
+        >
+          {t('settings_ui.captions_auto_banner')}
+        </p>
+      )}
 
       <CaptionBox
         transcript={transcript}

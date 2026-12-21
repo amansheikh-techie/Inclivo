@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircle,
-  Edit3,
   IdCard,
   LogOut,
   Mail,
@@ -26,9 +25,14 @@ import {
   loadLocalPassport,
   saveLocalPassport,
 } from '../lib/passportStorage'
+import {
+  applyPassportSettings,
+  clearPassportAppliedSettings,
+} from '../lib/passportSettings'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { useSensoryMode } from '../hooks/useSensoryMode'
 import { PassportOnboarding } from '../components/PassportOnboarding'
+import { PassportSummaryCard } from '../components/PassportSummaryCard'
 import { Toast } from '../components/Toast'
 import {
   ActionButton,
@@ -75,12 +79,10 @@ export function Passport() {
 
   const applyPassportPreferences = useCallback(
     (p: PassportData) => {
-      if (p.language) {
-        void i18n.changeLanguage(p.language)
-      }
-      setMode('large-text', p.text_size === 'large' || p.text_size === 'xlarge')
-      setMode('high-contrast', Boolean(p.high_contrast))
-      setMode('dyslexia', Boolean(p.dyslexia_font))
+      applyPassportSettings(p, {
+        setMode,
+        changeLanguage: (lng) => i18n.changeLanguage(lng),
+      })
     },
     [i18n, setMode]
   )
@@ -218,6 +220,7 @@ export function Passport() {
         await api.deletePassport()
       }
       clearLocalPassport()
+      clearPassportAppliedSettings(setMode)
       setPassport({ ...DEFAULT_PASSPORT, needs: [] })
       setHasSavedPassport(false)
       setShowOnboarding(true)
@@ -354,85 +357,15 @@ export function Passport() {
           onComplete={handleCompleteOnboarding}
         />
       ) : hasSavedPassport ? (
-        <Card className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-[var(--ink)]">
-              {t('passport_onboarding.summary_heading')}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <SecondaryButton
-                type="button"
-                onClick={() => {
-                  setToast(null)
-                  setShowOnboarding(true)
-                }}
-              >
-                <Edit3 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t('passport_onboarding.redo_btn')}</span>
-              </SecondaryButton>
-              <SecondaryButton
-                type="button"
-                disabled={deleting}
-                onClick={() => void handleDeletePassport()}
-                className="text-[var(--danger-ink)]"
-              >
-                <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t('passport_onboarding.delete_btn')}</span>
-              </SecondaryButton>
-            </div>
-          </div>
-
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
-              <dt className="text-xs font-semibold text-[var(--ink-muted)]">
-                {t('passport_onboarding.summary_needs')}
-              </dt>
-              <dd className="font-semibold text-[var(--ink)] mt-1">
-                {passport.needs.length > 0
-                  ? passport.needs.map((n) => t(`passport_onboarding.need_${n}`)).join(', ')
-                  : t('passport_onboarding.summary_none')}
-              </dd>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
-              <dt className="text-xs font-semibold text-[var(--ink-muted)]">
-                {t('passport_onboarding.summary_language')}
-              </dt>
-              <dd className="font-semibold text-[var(--ink)] mt-1 uppercase">
-                {passport.language}
-              </dd>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
-              <dt className="text-xs font-semibold text-[var(--ink-muted)]">
-                {t('passport_onboarding.summary_display')}
-              </dt>
-              <dd className="font-semibold text-[var(--ink)] mt-1">
-                {[
-                  t(`passport_onboarding.text_${passport.text_size}`),
-                  passport.high_contrast ? t('passport_onboarding.contrast_label') : null,
-                  passport.dyslexia_font ? t('passport_onboarding.dyslexia_label') : null,
-                  passport.captions_default ? t('passport_onboarding.captions_label') : null,
-                ]
-                  .filter(Boolean)
-                  .join(' • ')}
-              </dd>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
-              <dt className="text-xs font-semibold text-[var(--ink-muted)]">
-                {t('passport_onboarding.summary_contact')}
-              </dt>
-              <dd className="font-semibold text-[var(--ink)] mt-1">
-                {passport.emergency_contact_name || passport.emergency_contact_phone
-                  ? [passport.emergency_contact_name, passport.emergency_contact_phone]
-                      .filter(Boolean)
-                      .join(' • ')
-                  : t('passport_onboarding.summary_none')}
-              </dd>
-            </div>
-          </dl>
-        </Card>
+        <PassportSummaryCard
+          passport={passport}
+          deleting={deleting}
+          onEdit={() => {
+            setToast(null)
+            setShowOnboarding(true)
+          }}
+          onDelete={() => void handleDeletePassport()}
+        />
       ) : null}
 
       {userEmail && (
