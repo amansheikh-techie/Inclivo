@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Accessibility, Languages, Search, SlidersHorizontal, User } from 'lucide-react'
+import { VoiceNavButton } from './VoiceNavButton'
 
 interface TopBarProps {
   onOpenSensory: () => void
@@ -68,6 +69,7 @@ export function TopBar({ onOpenSensory, isSensoryOpen, activeModeCount }: TopBar
         </form>
 
         <div className="flex items-center gap-2">
+          <VoiceNavButton />
           <div className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5">
             <Languages className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
             <label htmlFor="topbar-lang-select" className="sr-only">

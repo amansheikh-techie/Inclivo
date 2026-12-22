@@ -431,5 +431,32 @@
     "showing_simple": "Showing simple words",
     "official_source": "Official source",
     "official_source_map": "Official map source (OpenStreetMap)"
+  },
+  "voice_nav": {
+    "button_short": "Voice",
+    "listening_short": "Listening",
+    "start_label": "Start voice navigation (Alt+V)",
+    "stop_label": "Stop voice navigation",
+    "shortcut_hint": "Voice navigation shortcut: Alt+V",
+    "listening": "Listening for command...",
+    "recognized_title": "Voice command",
+    "not_recognized": "Command not recognized. Say 'help' to see available commands.",
+    "help_title": "Try saying one of these commands:",
+    "opening_places": "Opening Accessible Places...",
+    "opening_washrooms": "Opening Washrooms...",
+    "opening_assistant": "Opening AI Assistant...",
+    "opening_captions": "Opening Live Captions...",
+    "opening_schemes": "Opening Government Schemes...",
+    "sos_confirm_title": "Confirm SOS action",
+    "sos_confirm_prompt": "SOS cannot start automatically by voice. Say 'confirm SOS' or 'cancel', or use the SOS button directly.",
+    "sos_confirm_btn": "Use SOS button",
+    "sos_use_button": "For safety, hold the red SOS button on screen to send an alert.",
+    "sos_cancelled": "SOS voice command cancelled.",
+    "cmd_places": "Open places",
+    "cmd_washrooms": "Open washrooms",
+    "cmd_assistant": "Open assistant",
+    "cmd_captions": "Start captions",
+    "cmd_schemes": "Open schemes",
+    "cmd_help": "Help"
   }
 }

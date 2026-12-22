@@ -431,5 +431,32 @@
     "showing_simple": "सरल शब्द दिख रहे हैं",
     "official_source": "आधिकारिक स्रोत",
     "official_source_map": "आधिकारिक मानचित्र स्रोत (OpenStreetMap)"
+  },
+  "voice_nav": {
+    "button_short": "वॉइस",
+    "listening_short": "सुन रहा है",
+    "start_label": "वॉइस नेविगेशन शुरू करें (Alt+V)",
+    "stop_label": "वॉइस नेविगेशन रोकें",
+    "shortcut_hint": "वॉइस नेविगेशन शॉर्टकट: Alt+V",
+    "listening": "कमांड सुन रहा है...",
+    "recognized_title": "वॉइस कमांड",
+    "not_recognized": "कमांड समझ नहीं आया। उपलब्ध कमांड देखने के लिए 'मदद' बोलें।",
+    "help_title": "इनमें से कोई एक कमांड बोलें:",
+    "opening_places": "सुलभ स्थान खुल रहे हैं...",
+    "opening_washrooms": "शौचालय खुल रहे हैं...",
+    "opening_assistant": "एआई सहायक खुल रहा है...",
+    "opening_captions": "लाइव कैप्शन खुल रहे हैं...",
+    "opening_schemes": "सरकारी योजनाएं खुल रही हैं...",
+    "sos_confirm_title": "SOS पुष्टि करें",
+    "sos_confirm_prompt": "SOS आवाज़ से अपने आप शुरू नहीं होता। 'पुष्टि करें' या 'रद्द करें' बोलें, या SOS बटन दबाएँ।",
+    "sos_confirm_btn": "SOS बटन का उपयोग करें",
+    "sos_use_button": "सुरक्षा के लिए, अलर्ट भेजने हेतु स्क्रीन पर लाल SOS बटन को दबाकर रखें।",
+    "sos_cancelled": "SOS वॉइस कमांड रद्द कर दिया गया।",
+    "cmd_places": "स्थान खोलें",
+    "cmd_washrooms": "शौचालय खोलें",
+    "cmd_assistant": "सहायक खोलें",
+    "cmd_captions": "कैप्शन शुरू करें",
+    "cmd_schemes": "योजनाएं खोलें",
+    "cmd_help": "मदद"
   }
 }

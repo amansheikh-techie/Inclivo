@@ -4,6 +4,7 @@ interface SpeechRecognitionOptions {
   continuous?: boolean
   interimResults?: boolean
   lang?: string
+  onFinalTranscript?: (text: string) => void
 }
 
 // Window typing for Web Speech API
@@ -13,6 +14,7 @@ export function useSpeechRecognition({
   continuous = false,
   interimResults = false,
   lang = 'en-IN',
+  onFinalTranscript,
 }: SpeechRecognitionOptions = {}) {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
@@ -22,6 +24,11 @@ export function useSpeechRecognition({
     Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
   )
   const recognitionRef = useRef<SpeechRecognitionType | null>(null)
+  const onFinalRef = useRef(onFinalTranscript)
+
+  useEffect(() => {
+    onFinalRef.current = onFinalTranscript
+  }, [onFinalTranscript])
 
   useEffect(() => {
     const SpeechRecognition =
@@ -50,6 +57,7 @@ export function useSpeechRecognition({
 
       if (final) {
         setTranscript((prev) => (continuous ? prev + final : final))
+        onFinalRef.current?.(final.trim())
       }
       setInterimTranscript(interim)
     }
