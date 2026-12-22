@@ -157,6 +157,7 @@
     "CONFLICT": "This action has already been completed.",
     "PAYLOAD_TOO_LARGE": "The uploaded file is too large. Please choose a smaller file (under 5 MB).",
     "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "SERVICE_UNAVAILABLE": "The simple-language service is temporarily unavailable. Please try again shortly.",
     "INTERNAL_ERROR": "The server encountered an error. Please try again later.",
     "UNKNOWN_ERROR": "Something went wrong. Please try again."
   },
@@ -423,5 +424,12 @@
     "captions_auto_banner": "Live Captions opened automatically from your Accessibility Passport preferences.",
     "guest_deleted": "Saved preferences removed from this device and default display modes restored.",
     "account_deleted": "Saved preferences deleted from your account and this device."
+  },
+  "simple_words": {
+    "toggle_label": "Simple words",
+    "loading": "Simplifying...",
+    "showing_simple": "Showing simple words",
+    "official_source": "Official source",
+    "official_source_map": "Official map source (OpenStreetMap)"
   }
 }

@@ -102,6 +102,7 @@ export type ApiErrorCode =
   | 'CONFLICT'
   | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
+  | 'SERVICE_UNAVAILABLE'
   | 'INTERNAL_ERROR'
   | 'UNKNOWN_ERROR'
 
@@ -114,6 +115,7 @@ const STATUS_ERROR_CODES: Record<number, ApiErrorCode> = {
   413: 'PAYLOAD_TOO_LARGE',
   422: 'VALIDATION_ERROR',
   429: 'RATE_LIMITED',
+  503: 'SERVICE_UNAVAILABLE',
 }
 
 export class ApiError extends Error {
@@ -154,6 +156,7 @@ const STATUS_ERROR_CODES_SET: Record<string, true> = {
   CONFLICT: true,
   PAYLOAD_TOO_LARGE: true,
   RATE_LIMITED: true,
+  SERVICE_UNAVAILABLE: true,
   INTERNAL_ERROR: true,
 }
 
@@ -556,11 +559,10 @@ export const api = {
   },
 
   simplifyText: (text: string, lang = 'en') =>
-    fetchApi<{ simplified: string }>(
-      '/api/assistant/simplify',
-      { method: 'POST', body: JSON.stringify({ text, lang }) },
-      { simplified: `Simple summary: ${text.slice(0, 160)}... This scheme helps eligible applicants receive direct government assistance.` }
-    ),
+    fetchApi<{ simplified: string }>('/api/simplify', {
+      method: 'POST',
+      body: JSON.stringify({ text: text.slice(0, 2000), lang }),
+    }),
 
   getReports: () =>
     fetchApi<ReportItem[]>('/api/reports', {}, [

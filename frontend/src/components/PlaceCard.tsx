@@ -15,6 +15,7 @@ import {
 import { api, type Place } from '../lib/api'
 import { Card } from './ui'
 import { ReportWrongDataButton } from './ReportWrongDataButton'
+import { SimpleWordsToggle } from './SimpleWordsToggle'
 import { VerificationBadge } from './VerificationBadge'
 import { VerifyAccessibilityButton } from './VerifyAccessibilityButton'
 
@@ -178,14 +179,28 @@ export function PlaceCard({
         )}
 
         {place.score_breakdown && place.score_breakdown.length > 0 && (
-          <div className="pt-1">
-            <p className="text-xs font-semibold text-[var(--ink-muted)] mb-1">
-              {t('finder.score_breakdown')}
-            </p>
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-              {place.score_breakdown.join(' • ')}
-            </p>
-          </div>
+          <SimpleWordsToggle
+            originalText={[
+              `${place.name}${place.category ? ` (${place.category})` : ''}.`,
+              place.address ? `Address: ${place.address}.` : '',
+              `Accessibility score: ${place.accessibility_score}/100.`,
+              `Breakdown: ${place.score_breakdown.join(', ')}.`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            entityName={place.name}
+            officialSourceUrl={osmUrl}
+            officialSourceLabel={t('simple_words.official_source_map')}
+          >
+            <div className="pt-1">
+              <p className="text-xs font-semibold text-[var(--ink-muted)] mb-1">
+                {t('finder.score_breakdown')}
+              </p>
+              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                {place.score_breakdown.join(' • ')}
+              </p>
+            </div>
+          </SimpleWordsToggle>
         )}
       </div>
 
