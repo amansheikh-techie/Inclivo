@@ -5,6 +5,7 @@ interface SpeechRecognitionOptions {
   interimResults?: boolean
   lang?: string
   onFinalTranscript?: (text: string) => void
+  onError?: (code: string) => void
 }
 
 // Window typing for Web Speech API
@@ -15,20 +16,27 @@ export function useSpeechRecognition({
   interimResults = false,
   lang = 'en-IN',
   onFinalTranscript,
+  onError,
 }: SpeechRecognitionOptions = {}) {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [interimTranscript, setInterimTranscript] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const [isSupported] = useState(() =>
     typeof window !== 'undefined' &&
     Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
   )
   const recognitionRef = useRef<SpeechRecognitionType | null>(null)
   const onFinalRef = useRef(onFinalTranscript)
+  const onErrorRef = useRef(onError)
 
   useEffect(() => {
     onFinalRef.current = onFinalTranscript
   }, [onFinalTranscript])
+
+  useEffect(() => {
+    onErrorRef.current = onError
+  }, [onError])
 
   useEffect(() => {
     const SpeechRecognition =
@@ -62,8 +70,11 @@ export function useSpeechRecognition({
       setInterimTranscript(interim)
     }
 
-    recognition.onerror = () => {
+    recognition.onerror = (event: any) => {
+      const code = typeof event?.error === 'string' ? event.error : 'unknown'
       setIsListening(false)
+      setError(code)
+      onErrorRef.current?.(code)
     }
 
     recognition.onend = () => {
@@ -82,6 +93,7 @@ export function useSpeechRecognition({
     try {
       setTranscript('')
       setInterimTranscript('')
+      setError(null)
       recognitionRef.current.start()
       setIsListening(true)
     } catch {
@@ -98,12 +110,14 @@ export function useSpeechRecognition({
   const resetTranscript = useCallback(() => {
     setTranscript('')
     setInterimTranscript('')
+    setError(null)
   }, [])
 
   return {
     isListening,
     transcript,
     interimTranscript,
+    error,
     isSupported,
     startListening,
     stopListening,

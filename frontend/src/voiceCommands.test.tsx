@@ -14,12 +14,13 @@ interface MockRecognitionInstance {
   interimResults: boolean
   lang: string
   onresult: ((event: unknown) => void) | null
-  onerror: (() => void) | null
+  onerror: ((event?: unknown) => void) | null
   onend: (() => void) | null
   start: ReturnType<typeof vi.fn>
   stop: ReturnType<typeof vi.fn>
   abort: ReturnType<typeof vi.fn>
   emitFinal: (text: string) => void
+  emitError: (code: string) => void
 }
 
 let lastRecognition: MockRecognitionInstance | null = null
@@ -41,6 +42,9 @@ class MockSpeechRecognition {
           resultIndex: 0,
           results: [{ isFinal: true, 0: { transcript: text } }],
         })
+      },
+      emitError: (code: string) => {
+        instance.onerror?.({ error: code })
       },
     }
     lastRecognition = instance
@@ -116,9 +120,11 @@ describe('Voice command matching (P3-6)', () => {
   })
 })
 
-describe('VoiceNavButton behavior (P3-6)', () => {
+describe('VoiceNavButton behavior (P3-6 & P3-7)', () => {
   beforeEach(async () => {
     lastRecognition = null
+    ;(window.speechSynthesis.speak as ReturnType<typeof vi.fn>).mockClear()
+    ;(window.speechSynthesis.cancel as ReturnType<typeof vi.fn>).mockClear()
     await i18n.changeLanguage('en')
   })
 
@@ -141,7 +147,7 @@ describe('VoiceNavButton behavior (P3-6)', () => {
     expect(screen.queryByRole('button', { name: en.voice_nav.start_label })).not.toBeInTheDocument()
   })
 
-  it('supports Alt+V shortcut, shows recognized text, navigates commands, shows help, and guards SOS', () => {
+  it('supports Alt+V shortcut, speaks feedback, navigates commands, shows help buttons, and guards SOS', () => {
     ;(window as unknown as Record<string, unknown>).SpeechRecognition = MockSpeechRecognition
 
     render(
@@ -155,6 +161,7 @@ describe('VoiceNavButton behavior (P3-6)', () => {
     )
 
     expect(screen.getByRole('button', { name: en.voice_nav.start_label })).toBeInTheDocument()
+    const speakMock = window.speechSynthesis.speak as ReturnType<typeof vi.fn>
 
     // Alt+V activates listening
     act(() => {
@@ -162,33 +169,97 @@ describe('VoiceNavButton behavior (P3-6)', () => {
     })
     expect(lastRecognition?.start).toHaveBeenCalledTimes(1)
 
-    // English navigation commands open right pages and show recognized text
-    for (const [spoken, expectedRoute] of [
-      ['open places', '/places'],
-      ['open washrooms', '/washrooms'],
-      ['open assistant', '/assistant'],
-      ['start captions', '/captions'],
-      ['open schemes', '/schemes'],
+    // English navigation commands open right pages, show recognized text, and speak confirmation
+    for (const [spoken, expectedRoute, expectedSpeech] of [
+      ['open places', '/places', en.voice_nav.opening_places],
+      ['open washrooms', '/washrooms', en.voice_nav.opening_washrooms],
+      ['open assistant', '/assistant', en.voice_nav.opening_assistant],
+      ['start captions', '/captions', en.voice_nav.opening_captions],
+      ['open schemes', '/schemes', en.voice_nav.opening_schemes],
     ] as const) {
+      speakMock.mockClear()
       act(() => {
         lastRecognition?.emitFinal(spoken)
       })
       expect(screen.getByTestId('current-path')).toHaveTextContent(expectedRoute)
       expect(screen.getByRole('status')).toHaveTextContent(spoken)
+      expect(speakMock).toHaveBeenCalledTimes(1)
+      expect(speakMock.mock.calls[0][0].text).toBe(expectedSpeech)
+      expect(speakMock.mock.calls[0][0].lang).toBe('en-IN')
     }
 
-    // Help shows command list without changing route
+    // Help shows clickable fallback buttons without changing route
+    speakMock.mockClear()
     act(() => {
       lastRecognition?.emitFinal('help')
     })
     expect(screen.getByTestId('current-path')).toHaveTextContent('/schemes')
-    expect(screen.getByText(en.voice_nav.cmd_washrooms)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_washrooms })).toBeInTheDocument()
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.help_title)
 
-    // SOS never dispatches automatically; asks for confirmation via alert
+    // Unknown command shows polite message, speaks it, and offers fallback buttons
+    speakMock.mockClear()
+    act(() => {
+      lastRecognition?.emitFinal('blorb florb')
+    })
+    expect(screen.getByRole('status')).toHaveTextContent(en.voice_nav.not_recognized)
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.not_recognized)
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_places })).toBeInTheDocument()
+
+    // SOS never dispatches automatically; asks for confirmation via alert and speaks prompt
+    speakMock.mockClear()
     act(() => {
       lastRecognition?.emitFinal('emergency SOS')
     })
     expect(screen.getByRole('alert')).toHaveTextContent(en.voice_nav.sos_confirm_prompt)
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.sos_confirm_prompt)
     expect(screen.getByTestId('current-path')).toHaveTextContent('/schemes')
+  })
+
+  it('shows polite messages on denied mic or speech errors and keeps button navigation working', () => {
+    ;(window as unknown as Record<string, unknown>).SpeechRecognition = MockSpeechRecognition
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <VoiceNavButton />
+        <LocationProbe />
+        <Routes>
+          <Route path="*" element={null} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    const speakMock = window.speechSynthesis.speak as ReturnType<typeof vi.fn>
+
+    // Denied microphone shows alert, speaks polite message, and offers clickable buttons
+    act(() => {
+      lastRecognition?.emitError('not-allowed')
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(en.voice_nav.mic_denied)
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.mic_denied)
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_places })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_washrooms })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_assistant })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_captions })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.voice_nav.cmd_schemes })).toBeInTheDocument()
+
+    // Clicking a fallback button navigates cleanly even with mic denied
+    fireEvent.click(screen.getByRole('button', { name: en.voice_nav.cmd_washrooms }))
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/washrooms')
+
+    // No speech and missing mic produce polite error messages
+    speakMock.mockClear()
+    act(() => {
+      lastRecognition?.emitError('no-speech')
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(en.voice_nav.no_speech)
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.no_speech)
+
+    speakMock.mockClear()
+    act(() => {
+      lastRecognition?.emitError('audio-capture')
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(en.voice_nav.mic_unavailable)
+    expect(speakMock.mock.calls[0][0].text).toBe(en.voice_nav.mic_unavailable)
   })
 })

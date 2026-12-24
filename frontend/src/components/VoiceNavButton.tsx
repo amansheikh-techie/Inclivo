@@ -5,7 +5,16 @@ import { AlertTriangle, HelpCircle, Mic, MicOff, X } from 'lucide-react'
 import type { PassportLanguage } from '../lib/api'
 import { getSpeechLangForPassport } from '../lib/passportSettings'
 import { matchSosConfirmation, matchVoiceCommand } from '../lib/voiceCommands'
+import { useSpeak } from '../hooks/useSpeak'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
+
+const FALLBACK_ACTIONS = [
+  { id: 'places', route: '/places', labelKey: 'voice_nav.cmd_places' },
+  { id: 'washrooms', route: '/washrooms', labelKey: 'voice_nav.cmd_washrooms' },
+  { id: 'assistant', route: '/assistant', labelKey: 'voice_nav.cmd_assistant' },
+  { id: 'captions', route: '/captions', labelKey: 'voice_nav.cmd_captions' },
+  { id: 'schemes', route: '/schemes', labelKey: 'voice_nav.cmd_schemes' },
+] as const
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -16,31 +25,45 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function VoiceNavButton() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const { speak, stop: stopSpeaking } = useSpeak()
 
   const shortLang = ((i18n.language || 'en').split('-')[0] || 'en') as PassportLanguage
   const speechLang = getSpeechLangForPassport(shortLang)
 
   const [recognizedText, setRecognizedText] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
+  const [micError, setMicError] = useState<string | null>(null)
   const [showHelp, setShowHelp] = useState(false)
+  const [showFallbackButtons, setShowFallbackButtons] = useState(false)
   const [pendingSosConfirm, setPendingSosConfirm] = useState(false)
+
+  const announce = useCallback(
+    (message: string) => {
+      setFeedback(message)
+      speak(message, speechLang)
+    },
+    [speak, speechLang]
+  )
 
   const handleFinalTranscript = useCallback(
     (finalText: string) => {
       const text = finalText.trim()
       if (!text) return
       setRecognizedText(text)
+      setMicError(null)
 
       if (pendingSosConfirm) {
         const decision = matchSosConfirmation(text, i18n.language)
         if (decision === 'cancel') {
           setPendingSosConfirm(false)
-          setFeedback(t('voice_nav.sos_cancelled'))
+          setShowFallbackButtons(false)
+          announce(t('voice_nav.sos_cancelled'))
           return
         }
         if (decision === 'confirm') {
           setPendingSosConfirm(false)
-          setFeedback(t('voice_nav.sos_use_button'))
+          setShowFallbackButtons(false)
+          announce(t('voice_nav.sos_use_button'))
           return
         }
       }
@@ -48,32 +71,57 @@ export function VoiceNavButton() {
       const matched = matchVoiceCommand(text, i18n.language)
       if (!matched) {
         setShowHelp(false)
-        setFeedback(t('voice_nav.not_recognized'))
+        setShowFallbackButtons(true)
+        announce(t('voice_nav.not_recognized'))
         return
       }
 
       if (matched.requiresConfirmation && matched.id === 'sos') {
         setShowHelp(false)
+        setShowFallbackButtons(false)
         setPendingSosConfirm(true)
-        setFeedback(t('voice_nav.sos_confirm_prompt'))
+        announce(t('voice_nav.sos_confirm_prompt'))
         return
       }
 
       if (matched.id === 'help') {
         setPendingSosConfirm(false)
         setShowHelp(true)
-        setFeedback(t('voice_nav.help_title'))
+        setShowFallbackButtons(true)
+        announce(t('voice_nav.help_title'))
         return
       }
 
       if (matched.route) {
         setShowHelp(false)
+        setShowFallbackButtons(false)
         setPendingSosConfirm(false)
-        setFeedback(t(`voice_nav.opening_${matched.id}`))
+        announce(t(`voice_nav.opening_${matched.id}`))
         navigate(matched.route)
       }
     },
-    [i18n.language, navigate, pendingSosConfirm, t]
+    [announce, i18n.language, navigate, pendingSosConfirm, t]
+  )
+
+  const handleSpeechError = useCallback(
+    (code: string) => {
+      if (code === 'aborted') return
+      let messageKey = 'voice_nav.mic_error'
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        messageKey = 'voice_nav.mic_denied'
+      } else if (code === 'no-speech') {
+        messageKey = 'voice_nav.no_speech'
+      } else if (code === 'audio-capture') {
+        messageKey = 'voice_nav.mic_unavailable'
+      }
+      const message = t(messageKey)
+      setShowHelp(false)
+      setPendingSosConfirm(false)
+      setMicError(message)
+      setShowFallbackButtons(true)
+      announce(message)
+    },
+    [announce, t]
   )
 
   const {
@@ -88,6 +136,7 @@ export function VoiceNavButton() {
     interimResults: true,
     lang: speechLang,
     onFinalTranscript: handleFinalTranscript,
+    onError: handleSpeechError,
   })
 
   const toggleListening = useCallback(() => {
@@ -97,10 +146,25 @@ export function VoiceNavButton() {
     } else {
       setRecognizedText('')
       setFeedback(null)
+      setMicError(null)
       setShowHelp(false)
+      setShowFallbackButtons(false)
       startListening()
     }
   }, [isListening, isSupported, startListening, stopListening])
+
+  const handleFallbackNavigate = useCallback(
+    (id: string, route: string) => {
+      stopListening()
+      setMicError(null)
+      setShowHelp(false)
+      setShowFallbackButtons(false)
+      setPendingSosConfirm(false)
+      announce(t(`voice_nav.opening_${id}`))
+      navigate(route)
+    },
+    [announce, navigate, stopListening, t]
+  )
 
   useEffect(() => {
     if (!isSupported) return
@@ -126,7 +190,15 @@ export function VoiceNavButton() {
   }
 
   const displayText = interimTranscript || recognizedText
-  const showPanel = isListening || Boolean(displayText) || Boolean(feedback) || showHelp || pendingSosConfirm
+  const showPanel =
+    isListening ||
+    Boolean(displayText) ||
+    Boolean(feedback) ||
+    Boolean(micError) ||
+    showHelp ||
+    showFallbackButtons ||
+    pendingSosConfirm
+  const isAlert = pendingSosConfirm || Boolean(micError)
 
   return (
     <div className="relative">
@@ -155,13 +227,13 @@ export function VoiceNavButton() {
 
       {showPanel && (
         <div
-          role={pendingSosConfirm ? 'alert' : 'status'}
-          aria-live={pendingSosConfirm ? 'assertive' : 'polite'}
+          role={isAlert ? 'alert' : 'status'}
+          aria-live={isAlert ? 'assertive' : 'polite'}
           className="fixed right-3 top-20 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--ink)] shadow-xl sm:right-6"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 font-bold">
-              {pendingSosConfirm ? (
+              {isAlert ? (
                 <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--danger-ink)]" aria-hidden="true" />
               ) : showHelp ? (
                 <HelpCircle className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
@@ -173,7 +245,9 @@ export function VoiceNavButton() {
                   ? t('voice_nav.listening')
                   : pendingSosConfirm
                     ? t('voice_nav.sos_confirm_title')
-                    : t('voice_nav.recognized_title')}
+                    : micError
+                      ? t('voice_nav.mic_error_title')
+                      : t('voice_nav.recognized_title')}
               </span>
             </div>
             <button
@@ -181,10 +255,13 @@ export function VoiceNavButton() {
               aria-label={t('nav.close')}
               onClick={() => {
                 stopListening()
+                stopSpeaking()
                 resetTranscript()
                 setRecognizedText('')
                 setFeedback(null)
+                setMicError(null)
                 setShowHelp(false)
+                setShowFallbackButtons(false)
                 setPendingSosConfirm(false)
               }}
               className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg hover:bg-[var(--surface-muted)]"
@@ -211,7 +288,7 @@ export function VoiceNavButton() {
                 type="button"
                 onClick={() => {
                   setPendingSosConfirm(false)
-                  setFeedback(t('voice_nav.sos_use_button'))
+                  announce(t('voice_nav.sos_use_button'))
                 }}
                 className="min-h-[40px] cursor-pointer rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-1.5 text-xs font-bold text-[var(--danger-ink)]"
               >
@@ -221,7 +298,7 @@ export function VoiceNavButton() {
                 type="button"
                 onClick={() => {
                   setPendingSosConfirm(false)
-                  setFeedback(t('voice_nav.sos_cancelled'))
+                  announce(t('voice_nav.sos_cancelled'))
                 }}
                 className="min-h-[40px] cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
               >
@@ -230,15 +307,36 @@ export function VoiceNavButton() {
             </div>
           )}
 
-          {showHelp && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[var(--ink-muted)]">
-              <li>{t('voice_nav.cmd_places')}</li>
-              <li>{t('voice_nav.cmd_washrooms')}</li>
-              <li>{t('voice_nav.cmd_assistant')}</li>
-              <li>{t('voice_nav.cmd_captions')}</li>
-              <li>{t('voice_nav.cmd_schemes')}</li>
-              <li>{t('voice_nav.cmd_help')}</li>
-            </ul>
+          {(showHelp || showFallbackButtons) && (
+            <div className="mt-3">
+              <p className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">
+                {t('voice_nav.fallback_hint')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {FALLBACK_ACTIONS.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    onClick={() => handleFallbackNavigate(action.id, action.route)}
+                    className="min-h-[38px] cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--primary)] hover:opacity-90"
+                  >
+                    {t(action.labelKey)}
+                  </button>
+                ))}
+                {showHelp && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowHelp(true)
+                      announce(t('voice_nav.help_title'))
+                    }}
+                    className="min-h-[38px] cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-muted)] hover:bg-[var(--surface-muted)]"
+                  >
+                    {t('voice_nav.cmd_help')}
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </div>
       )}

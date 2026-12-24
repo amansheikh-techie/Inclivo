@@ -457,6 +457,12 @@
     "cmd_assistant": "Open assistant",
     "cmd_captions": "Start captions",
     "cmd_schemes": "Open schemes",
-    "cmd_help": "Help"
+    "cmd_help": "Help",
+    "mic_error_title": "Voice input unavailable",
+    "mic_denied": "Microphone access was denied. No problem — you can still use all buttons and menus.",
+    "no_speech": "I didn't hear a command. Please try again or choose a button below.",
+    "mic_unavailable": "No microphone was found on this device. All features still work with buttons.",
+    "mic_error": "Voice input ran into a problem. Please try again or use the buttons below.",
+    "fallback_hint": "Quick navigation buttons:"
   }
 }
