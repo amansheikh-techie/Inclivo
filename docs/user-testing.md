@@ -60,3 +60,11 @@ Fill in after completing the real sessions above:
 1. TBD
 2. TBD
 3. TBD
+
+## Automated and Browser QA Findings (Non-Human, Separate from P01–P03)
+
+> Note: These 3 items were observed directly during live browser checks (2026-12-22) and source inspection (2026-12-24). They are **not** human participant feedback; `P01`–`P03` above remain open pending real sessions.
+
+1. **Floating SOS button overlap clearance (`App.tsx`) — Medium:** `<main>` used `lg:pb-10` while `SOSButton` sits fixed at `bottom-6` (`min-h-[52px]`), and mobile used `pb-24` against `bottom-20`. Updated `<main>` and `<footer>` to `pb-36 lg:pb-24` for clear scroll-bottom spacing.
+2. **Passport summary raw values vs effective overrides (`PassportSummaryCard.tsx`) — Medium:** Summary rendered raw `text_size`, `high_contrast`, and `captions_default` fields instead of the effective values applied when `vision` or `hearing` needs are active. Updated to read from `resolvePassportSettings`.
+3. **Missing `id`/`name` attributes on `/schemes` search & filter controls (`Schemes.tsx`) — Low:** DevTools flagged 3 form fields without `id`/`name` (`schemes-search`, `schemes-disability-filter`, `schemes-state-filter`). Added explicit `id` and `name` attributes.
