@@ -7,6 +7,7 @@ import hi from './i18n/hi.json'
 import ta from './i18n/ta.json'
 import te from './i18n/te.json'
 import App from './App'
+import { PassportSummaryCard } from './components/PassportSummaryCard'
 import { Settings } from './pages/Settings'
 import { resetApiState } from './lib/api'
 import {
@@ -136,6 +137,7 @@ describe('Passport settings mapping and startup sync (P3-3)', () => {
 
     expect(screen.getByRole('heading', { name: en.settings_ui.title })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: en.passport_onboarding.summary_heading })).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(en.passport_onboarding.contrast_label))).toBeInTheDocument()
 
     // Edit opens the 4-step Passport onboarding flow
     fireEvent.click(screen.getByRole('button', { name: en.settings_ui.edit_passport }))
@@ -157,6 +159,26 @@ describe('Passport settings mapping and startup sync (P3-3)', () => {
     expect(loadLocalPassport()).toBeNull()
     expect(document.documentElement.getAttribute('data-text-size')).toBeNull()
     expect(screen.getByText(en.settings_ui.empty_title)).toBeInTheDocument()
+  })
+
+  it('shows effective auto-applied overrides in PassportSummaryCard', () => {
+    render(
+      <PassportSummaryCard
+        passport={{
+          ...DEFAULT_PASSPORT,
+          needs: ['vision', 'hearing'],
+          text_size: 'normal',
+          high_contrast: false,
+          captions_default: false,
+        }}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText(new RegExp(en.passport_onboarding.text_large))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(en.passport_onboarding.contrast_label))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(en.passport_onboarding.captions_label))).toBeInTheDocument()
   })
 
   it('provides settings_ui and nav.settings translations across en, hi, te, and ta', () => {

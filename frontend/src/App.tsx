@@ -147,7 +147,7 @@ export default function App() {
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10"
+            className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-36 sm:px-6 lg:pb-24"
           >
             <ColdStartBanner />
             <Suspense
@@ -176,7 +176,7 @@ export default function App() {
             </Suspense>
           </main>
 
-          <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-6 pb-24 text-center text-sm text-[var(--ink-muted)] lg:pb-6">
+          <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-6 pb-36 text-center text-sm text-[var(--ink-muted)] lg:pb-24">
             <p>{t('footer.copyright')}</p>
           </footer>
         </div>

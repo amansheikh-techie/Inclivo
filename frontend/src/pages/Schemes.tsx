@@ -300,6 +300,8 @@ export function Schemes() {
             aria-hidden="true"
           />
           <input
+            id="schemes-search"
+            name="q"
             type="search"
             value={searchQuery}
             onChange={(e) => updateSearchQuery(e.target.value)}
@@ -313,6 +315,8 @@ export function Schemes() {
           <Filter className="w-4 h-4 text-[var(--accent-text)] shrink-0 hidden sm:block" aria-hidden="true" />
 
           <select
+            id="schemes-disability-filter"
+            name="disability_type"
             aria-label={t('schemes.filter_disability')}
             value={disabilityFilter}
             onChange={(e) => setDisabilityFilter(e.target.value)}
@@ -327,6 +331,8 @@ export function Schemes() {
           </select>
 
           <select
+            id="schemes-state-filter"
+            name="state"
             aria-label={t('schemes.state')}
             value={stateFilter}
             onChange={(e) => setStateFilter(e.target.value)}

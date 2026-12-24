@@ -6,6 +6,7 @@ import en from './i18n/en.json'
 import { CaptionBox } from './components/CaptionBox'
 import { TopBar } from './components/TopBar'
 import { VoiceButton } from './components/VoiceButton'
+import { Schemes } from './pages/Schemes'
 
 describe('Accessibility baseline fixes (P1-6)', () => {
   it('uses visible label as accessible name on VoiceButton when label is present', () => {
@@ -49,5 +50,27 @@ describe('Accessibility baseline fixes (P1-6)', () => {
 
     const regions = screen.getAllByRole('region', { name: en.captions_ui.region_label })
     expect(regions).toHaveLength(1)
+  })
+
+  it('gives Schemes search and filter form controls explicit id and name attributes', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([]), { status: 200 })
+    )
+    render(
+      <MemoryRouter>
+        <Schemes />
+      </MemoryRouter>
+    )
+
+    const search = screen.getByRole('searchbox', { name: en.schemes.search_placeholder })
+    const disability = screen.getByRole('combobox', { name: en.schemes.filter_disability })
+    const state = screen.getByRole('combobox', { name: en.schemes.state })
+
+    expect(search).toHaveAttribute('id', 'schemes-search')
+    expect(search).toHaveAttribute('name', 'q')
+    expect(disability).toHaveAttribute('id', 'schemes-disability-filter')
+    expect(disability).toHaveAttribute('name', 'disability_type')
+    expect(state).toHaveAttribute('id', 'schemes-state-filter')
+    expect(state).toHaveAttribute('name', 'state')
   })
 })

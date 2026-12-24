@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Edit3, Trash2 } from 'lucide-react'
 import type { PassportData } from '../lib/api'
+import { resolvePassportSettings } from '../lib/passportSettings'
 import { Card, SecondaryButton } from './ui'
 
 interface PassportSummaryCardProps {
@@ -21,6 +22,12 @@ export function PassportSummaryCard({
   onDelete,
 }: PassportSummaryCardProps) {
   const { t } = useTranslation()
+  const resolved = resolvePassportSettings(passport)
+  const effectiveTextSize = resolved.extraLargeText
+    ? 'xlarge'
+    : resolved.largeText
+      ? 'large'
+      : 'normal'
 
   return (
     <Card className="space-y-4">
@@ -72,10 +79,10 @@ export function PassportSummaryCard({
           </dt>
           <dd className="font-semibold text-[var(--ink)] mt-1">
             {[
-              t(`passport_onboarding.text_${passport.text_size}`),
-              passport.high_contrast ? t('passport_onboarding.contrast_label') : null,
-              passport.dyslexia_font ? t('passport_onboarding.dyslexia_label') : null,
-              passport.captions_default ? t('passport_onboarding.captions_label') : null,
+              t(`passport_onboarding.text_${effectiveTextSize}`),
+              resolved.highContrast ? t('passport_onboarding.contrast_label') : null,
+              resolved.dyslexiaFont ? t('passport_onboarding.dyslexia_label') : null,
+              resolved.captionsDefault ? t('passport_onboarding.captions_label') : null,
             ]
               .filter(Boolean)
               .join(' • ')}
