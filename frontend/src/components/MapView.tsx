@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 
@@ -40,12 +41,13 @@ export function MapView({
   zoom = 13,
   markers,
   onMarkerSelect,
-  ariaLabel = 'Interactive OpenStreetMap for accessible locations',
+  ariaLabel,
 }: MapViewProps) {
+  const { t } = useTranslation()
   return (
     <div
       role="region"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t('finder.map_aria')}
       className="w-full h-[360px] md:h-[480px] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)] shadow-sm relative z-0"
     >
       <MapContainer

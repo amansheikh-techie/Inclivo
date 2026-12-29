@@ -157,7 +157,7 @@ export default function App() {
                   aria-live="polite"
                   className="py-12 text-center text-sm font-medium text-[var(--ink-muted)]"
                 >
-                  {t('common.loading', 'Loading...')}
+                  {t('states.loading')}
                 </div>
               }
             >

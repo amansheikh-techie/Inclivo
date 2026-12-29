@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Mic, Square } from 'lucide-react'
 
 interface VoiceButtonProps {
@@ -12,15 +13,16 @@ export function VoiceButton({
   isListening,
   onClick,
   label,
-  ariaLabel = 'Activate voice input',
+  ariaLabel,
   disabled = false,
 }: VoiceButtonProps) {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={label ? undefined : ariaLabel}
+      aria-label={label ? undefined : (ariaLabel ?? t('assistant_ui.speak_aria'))}
       aria-pressed={isListening}
       className={`min-h-[60px] min-w-[60px] px-7 py-4 rounded-full font-bold inline-flex items-center justify-center gap-3 transition-colors text-base shadow-md cursor-pointer ${
         isListening
