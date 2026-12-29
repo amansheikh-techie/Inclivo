@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import i18n from './i18n'
+import bn from './i18n/bn.json'
 import en from './i18n/en.json'
 import hi from './i18n/hi.json'
+import kn from './i18n/kn.json'
+import mr from './i18n/mr.json'
 import ta from './i18n/ta.json'
 import te from './i18n/te.json'
 
@@ -27,23 +30,31 @@ function getByPath(obj: Record<string, unknown>, keyPath: string): unknown {
   }, obj)
 }
 
-describe('i18n key parity (P4-1)', () => {
-  const packs: Record<string, Record<string, unknown>> = { en, hi, te, ta }
+function extractTokens(text: string): string[] {
+  return (text.match(/\{\{[^}]+\}\}|\{[^}]+\}/g) ?? []).sort()
+}
+
+describe('i18n key parity (P4-1 & P4-2)', () => {
+  const packs: Record<string, Record<string, unknown>> = { en, hi, te, ta, kn, mr, bn }
   const enKeys = flattenKeys(en)
 
-  it('keeps identical non-empty keys across all current language packs', () => {
+  it('keeps identical non-empty keys and placeholder tokens across all 7 language packs', () => {
     for (const [code, pack] of Object.entries(packs)) {
       const keys = flattenKeys(pack)
       expect(keys, `${code} keys should match en`).toEqual(enKeys)
       for (const key of enKeys) {
         const value = getByPath(pack, key)
+        const enValue = getByPath(en, key) as string
         expect(typeof value, `${code}.${key} should be a string`).toBe('string')
         expect((value as string).trim().length, `${code}.${key} should not be empty`).toBeGreaterThan(0)
+        expect(extractTokens(value as string), `${code}.${key} tokens should match en`).toEqual(
+          extractTokens(enValue)
+        )
       }
     }
   })
 
-  it('switches cleanly between en, hi, te, and ta', async () => {
+  it('switches cleanly between en, hi, te, ta, kn, mr, and bn', async () => {
     for (const [code, pack] of Object.entries(packs)) {
       await i18n.changeLanguage(code)
       expect(i18n.t('states.loading')).toBe(getByPath(pack, 'states.loading'))

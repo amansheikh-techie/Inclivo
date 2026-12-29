@@ -4,6 +4,9 @@ import en from './en.json'
 import hi from './hi.json'
 import te from './te.json'
 import ta from './ta.json'
+import kn from './kn.json'
+import mr from './mr.json'
+import bn from './bn.json'
 
 const savedLanguage = localStorage.getItem('inclivo_lang') || 'en'
 
@@ -13,6 +16,9 @@ i18n.use(initReactI18next).init({
     hi: { translation: hi },
     te: { translation: te },
     ta: { translation: ta },
+    kn: { translation: kn },
+    mr: { translation: mr },
+    bn: { translation: bn },
   },
   lng: savedLanguage,
   fallbackLng: 'en',
