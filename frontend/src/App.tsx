@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from './components/BottomNav'
+import { InstallAppButton } from './components/InstallAppButton'
 import { SensoryDrawer } from './components/SensoryDrawer'
 import { Sidebar } from './components/Sidebar'
 import { SOSButton } from './components/SOSButton'
@@ -150,6 +151,7 @@ export default function App() {
             className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-36 sm:px-6 lg:pb-24"
           >
             <ColdStartBanner />
+            <InstallAppButton />
             <Suspense
               fallback={
                 <div

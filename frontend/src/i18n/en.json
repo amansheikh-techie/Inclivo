@@ -467,5 +467,11 @@
     "mic_unavailable": "No microphone was found on this device. All features still work with buttons.",
     "mic_error": "Voice input ran into a problem. Please try again or use the buttons below.",
     "fallback_hint": "Quick navigation buttons:"
+  },
+  "pwa": {
+    "install_app": "Install app",
+    "install_aria": "Install Inclivo app prompt",
+    "install_hint": "Install Inclivo on your device for faster, full-screen access.",
+    "dismiss": "Dismiss install prompt"
   }
 }
