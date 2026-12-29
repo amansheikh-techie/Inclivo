@@ -218,7 +218,10 @@
     "empty_title": "Captions appear here live",
     "empty_desc": "Press Start Captions and speak into your microphone.",
     "status_live": "Live",
-    "status_paused": "Paused"
+    "status_paused": "Paused",
+    "lang_unsupported": "Your browser does not support live captions in {{language}}. Please try another language or Google Chrome / Microsoft Edge.",
+    "mic_denied": "Microphone access was denied. Please allow microphone permission in your browser settings to use live captions.",
+    "mic_error": "Live captions ran into a speech recognition error. Please try again."
   },
   "schemes_ui": {
     "all_disabilities": "All disability categories",

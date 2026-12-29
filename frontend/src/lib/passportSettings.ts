@@ -19,6 +19,9 @@ const CAPTION_LANG_MAP: Record<PassportLanguage, string> = {
   hi: 'hi-IN',
   te: 'te-IN',
   ta: 'ta-IN',
+  kn: 'kn-IN',
+  mr: 'mr-IN',
+  bn: 'bn-IN',
 }
 
 export function getSpeechLangForPassport(lang: PassportLanguage): string {

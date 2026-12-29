@@ -34,7 +34,7 @@ def test_simplify_rewrites_text_with_grade5_prompt_and_keeps_facts(client, monke
     assert mock_generate.await_count == 1
     called_prompt = mock_generate.await_args.args[0]
     called_system = mock_generate.await_args.kwargs.get("system_instruction", "")
-    assert "Language: en" in called_prompt
+    assert "Language: English (en)" in called_prompt
     assert source_text in called_prompt
     assert "grade 5" in called_system.lower()
     assert "number" in called_system.lower()

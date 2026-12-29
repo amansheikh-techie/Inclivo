@@ -20,6 +20,9 @@ export function TopBar({ onOpenSensory, isSensoryOpen, activeModeCount }: TopBar
     { code: 'hi', label: 'HI' },
     { code: 'te', label: 'TE' },
     { code: 'ta', label: 'TA' },
+    { code: 'kn', label: 'KN' },
+    { code: 'mr', label: 'MR' },
+    { code: 'bn', label: 'BN' },
   ]
 
   const handleSearch = (e: React.FormEvent) => {
@@ -77,7 +80,7 @@ export function TopBar({ onOpenSensory, isSensoryOpen, activeModeCount }: TopBar
             </label>
             <select
               id="topbar-lang-select"
-              value={i18n.language}
+              value={(i18n.language || 'en').split('-')[0]}
               onChange={(e) => i18n.changeLanguage(e.target.value)}
               className="min-h-[40px] cursor-pointer rounded-lg bg-transparent px-1 text-sm font-bold text-[var(--ink)]"
             >

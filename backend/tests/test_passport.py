@@ -211,3 +211,31 @@ def test_passport_blocks_access_to_another_users_row(client, monkeypatch):
     assert still_there.status_code == 200
     assert still_there.json()["language"] == "te"
     assert still_there.json()["emergency_contact_name"] == "Secret Contact A"
+
+
+def test_passport_and_gemini_support_extended_languages(client, monkeypatch):
+    from app.services import gemini
+
+    app.state.limiter._storage.reset()
+    fake_db = _FakePassportSupabase({"token-a": "user-a"})
+    monkeypatch.setattr("app.core.auth.get_supabase", lambda: fake_db)
+    monkeypatch.setattr("app.services.passport.get_supabase", lambda: fake_db)
+
+    for code, expected_name in [
+        ("en", "English"),
+        ("hi", "Hindi"),
+        ("te", "Telugu"),
+        ("ta", "Tamil"),
+        ("kn", "Kannada"),
+        ("mr", "Marathi"),
+        ("bn", "Bengali"),
+    ]:
+        res = client.put(
+            "/api/passport",
+            headers={"Authorization": "Bearer token-a"},
+            json={"language": code},
+        )
+        assert res.status_code == 200
+        assert res.json()["language"] == code
+        assert gemini.resolve_language_name(code) == expected_name
+        assert gemini.resolve_language_name(f"{code}-IN") == expected_name

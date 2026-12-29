@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 NeedOption = Literal["vision", "hearing", "mobility", "cognitive"]
 TextSizeOption = Literal["normal", "large", "xlarge"]
-PassportLanguage = Literal["en", "hi", "te", "ta"]
+PassportLanguage = Literal["en", "hi", "te", "ta", "kn", "mr", "bn"]
 
 
 class PassportPayload(BaseModel):

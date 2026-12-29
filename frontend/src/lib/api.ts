@@ -363,7 +363,7 @@ export interface ReportItem {
 
 export type PassportNeed = 'vision' | 'hearing' | 'mobility' | 'cognitive'
 export type PassportTextSize = 'normal' | 'large' | 'xlarge'
-export type PassportLanguage = 'en' | 'hi' | 'te' | 'ta'
+export type PassportLanguage = 'en' | 'hi' | 'te' | 'ta' | 'kn' | 'mr' | 'bn'
 
 export interface PassportData {
   user_id?: string

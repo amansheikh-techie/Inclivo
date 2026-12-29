@@ -63,6 +63,33 @@ export const VOICE_COMMAND_MAP: Record<PassportLanguage, Record<VoiceCommandId, 
     schemes: ['திட்டங்களைத் திற', 'அரசு திட்டங்கள்', 'திட்டங்கள்', 'திட்டம்'],
     help: ['உதவி', 'கட்டளைகள்'],
   },
+  kn: {
+    sos: ['ಎಸ್ಒಎಸ್', 'sos', 'ತುರ್ತು'],
+    places: ['ಸ್ಥಳಗಳನ್ನು ತೆರೆಯಿರಿ', 'ಸ್ಥಳಗಳು', 'ಸ್ಥಳ'],
+    washrooms: ['ಶೌಚಾಲಯಗಳನ್ನು ತೆರೆಯಿರಿ', 'ಶೌಚಾಲಯಗಳು', 'ಶೌಚಾಲಯ'],
+    assistant: ['ಸಹಾಯಕವನ್ನು ತೆರೆಯಿರಿ', 'ಸಹಾಯಕ'],
+    captions: ['ಶೀರ್ಷಿಕೆಗಳನ್ನು ಪ್ರಾರಂಭಿಸಿ', 'ಶೀರ್ಷಿಕೆಗಳು', 'ಕ್ಯಾಪ್ಷನ್'],
+    schemes: ['ಯೋಜನೆಗಳನ್ನು ತೆರೆಯಿರಿ', 'ಯೋಜನೆಗಳು', 'ಯೋಜನೆ'],
+    help: ['ಸಹಾಯ', 'ಆಜ್ಞೆಗಳು'],
+  },
+  mr: {
+    sos: ['एसओएस', 'sos', 'आपत्कालीन'],
+    places: ['ठिकाणे उघडा', 'ठिकाणे'],
+    washrooms: ['स्वच्छतागृहे उघडा', 'स्वच्छतागृहे', 'स्वच्छतागृह'],
+    assistant: ['सहाय्यक उघडा', 'सहाय्यक'],
+    captions: ['कॅप्शन सुरू करा', 'कॅप्शन'],
+    schemes: ['योजना उघडा', 'योजना'],
+    help: ['मदत', 'आज्ञा'],
+  },
+  bn: {
+    sos: ['এসওএস', 'sos', 'জরুরি'],
+    places: ['স্থান খুলুন', 'স্থান'],
+    washrooms: ['শৌচাগার খুলুন', 'শৌচাগার'],
+    assistant: ['সহকারী খুলুন', 'সহকারী'],
+    captions: ['ক্যাপশন শুরু করুন', 'ক্যাপশন'],
+    schemes: ['প্রকল্প খুলুন', 'প্রকল্প'],
+    help: ['সাহায্য', 'কমান্ড'],
+  },
 }
 
 const CONFIRM_KEYWORDS: Record<PassportLanguage, string[]> = {
@@ -70,6 +97,9 @@ const CONFIRM_KEYWORDS: Record<PassportLanguage, string[]> = {
   hi: ['हाँ', 'पुष्टि करें', 'पुष्टि', 'हां'],
   te: ['అవును', 'నిర్ధారించు', 'ధృవీకరించు'],
   ta: ['ஆம்', 'உறுதிப்படுத்து', 'உறுதி'],
+  kn: ['ಹೌದು', 'ದೃಢೀಕರಿಸಿ'],
+  mr: ['होय', 'निश्चित करा', 'निश्चित'],
+  bn: ['হ্যাঁ', 'নিশ্চিত করুন', 'নিশ্চিত'],
 }
 
 const CANCEL_KEYWORDS: Record<PassportLanguage, string[]> = {
@@ -77,11 +107,23 @@ const CANCEL_KEYWORDS: Record<PassportLanguage, string[]> = {
   hi: ['रद्द करें', 'रद्द', 'नहीं', 'रुको'],
   te: ['రద్దు చేయండి', 'రద్దు', 'వద్దు', 'ఆపు'],
   ta: ['ரத்து செய்', 'ரத்து', 'இல்லை', 'நிறுத்து'],
+  kn: ['ರದ್ದುಮಾಡಿ', 'ರದ್ದು', 'ಬೇಡ'],
+  mr: ['रद्द करा', 'रद्द', 'नाही'],
+  bn: ['বাতিল করুন', 'বাতিল', 'না'],
 }
 
 function normalizeLanguage(lang: string): PassportLanguage {
   const short = (lang || 'en').split('-')[0].trim().toLowerCase()
-  if (short === 'hi' || short === 'te' || short === 'ta') return short
+  if (
+    short === 'hi' ||
+    short === 'te' ||
+    short === 'ta' ||
+    short === 'kn' ||
+    short === 'mr' ||
+    short === 'bn'
+  ) {
+    return short
+  }
   return 'en'
 }
 

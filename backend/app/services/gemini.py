@@ -85,15 +85,33 @@ async def _generate(contents, system_instruction: str | None = None) -> str | No
         return None
 
 
+LANGUAGE_NAMES: dict[str, str] = {
+    "en": "English",
+    "hi": "Hindi",
+    "te": "Telugu",
+    "ta": "Tamil",
+    "kn": "Kannada",
+    "mr": "Marathi",
+    "bn": "Bengali",
+}
+
+
+def resolve_language_name(lang: str = "en") -> str:
+    short = (lang or "en").split("-")[0].strip().lower()
+    return LANGUAGE_NAMES.get(short, "English")
+
+
 async def chat(message: str, lang: str = "en") -> str:
-    prompt = f"Language: {lang}\nUser: {message}"
+    lang_name = resolve_language_name(lang)
+    prompt = f"Reply strictly in {lang_name} ({lang}).\nUser: {message}"
     reply = await _generate(prompt, system_instruction=CHAT_SYSTEM_PROMPT)
     return reply or _canned_chat_reply(message)
 
 
 async def describe_image(image_bytes: bytes, mime_type: str, lang: str = "en") -> str:
+    lang_name = resolve_language_name(lang)
     prompt = (
-        f"Describe this scene for a blind person: obstacles, signs, people, layout, in {lang}."
+        f"Describe this scene for a blind person: obstacles, signs, people, layout, strictly in {lang_name}."
     )
     part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
     reply = await _generate([prompt, part])
@@ -101,9 +119,10 @@ async def describe_image(image_bytes: bytes, mime_type: str, lang: str = "en") -
 
 
 async def ocr_image(image_bytes: bytes, mime_type: str, lang: str = "en") -> tuple[str, str]:
+    lang_name = resolve_language_name(lang)
     prompt = (
         "Extract all visible text exactly as written, then give a one-line summary "
-        f"in {lang}. Return valid JSON with keys \"text\" and \"summary\"."
+        f"in {lang_name}. Return valid JSON with keys \"text\" and \"summary\"."
     )
     part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
     raw = await _generate([prompt, part])
@@ -118,7 +137,8 @@ async def ocr_image(image_bytes: bytes, mime_type: str, lang: str = "en") -> tup
 
 async def simplify_text(text: str, lang: str = "en") -> str:
     """Rewrite text in grade-5 plain language via Gemini without storing the input."""
-    prompt = f"Language: {lang}\n\nText to rewrite:\n{text}"
+    lang_name = resolve_language_name(lang)
+    prompt = f"Language: {lang_name} ({lang})\n\nText to rewrite:\n{text}"
     reply = await _generate(prompt, system_instruction=SIMPLIFY_SYSTEM_PROMPT)
     if not reply:
         raise HTTPException(

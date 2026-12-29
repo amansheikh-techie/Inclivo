@@ -62,6 +62,9 @@ const LANGUAGE_OPTIONS: { code: PassportLanguage; label: string }[] = [
   { code: 'hi', label: 'हिन्दी (Hindi)' },
   { code: 'te', label: 'తెలుగు (Telugu)' },
   { code: 'ta', label: 'தமிழ் (Tamil)' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'mr', label: 'मराठी (Marathi)' },
+  { code: 'bn', label: 'বাংলা (Bengali)' },
 ]
 
 const TEXT_SIZE_OPTIONS: { value: PassportTextSize; labelKey: string }[] = [

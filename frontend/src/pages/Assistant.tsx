@@ -13,7 +13,8 @@ import {
   User,
   VolumeX,
 } from 'lucide-react'
-import { api, ApiError, getApiErrorMessage, useDemoData } from '../lib/api'
+import { api, ApiError, getApiErrorMessage, useDemoData, type PassportLanguage } from '../lib/api'
+import { getSpeechLangForPassport } from '../lib/passportSettings'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useSpeak } from '../hooks/useSpeak'
 import { VoiceButton } from '../components/VoiceButton'
@@ -47,6 +48,9 @@ export function Assistant() {
   const [errorPrompt, setErrorPrompt] = useState<string | null>(null)
   const [activeTask, setActiveTask] = useState<'describe' | 'ocr'>('describe')
 
+  const shortLang = ((i18n.language || 'en').split('-')[0] || 'en') as PassportLanguage
+  const speechLang = getSpeechLangForPassport(shortLang)
+
   const { speak, stop, repeat, isSpeaking, hasSpoken } = useSpeak()
   const {
     isListening,
@@ -54,7 +58,11 @@ export function Assistant() {
     startListening,
     stopListening,
     isSupported,
-  } = useSpeechRecognition({ continuous: false, interimResults: false })
+  } = useSpeechRecognition({
+    continuous: false,
+    interimResults: false,
+    lang: speechLang,
+  })
 
   const appendMessage = useCallback(
     (role: 'user' | 'assistant', text: string, isError = false) => {
@@ -105,7 +113,7 @@ export function Assistant() {
       const navHit = routes.find((r) => r.match)
       if (navHit) {
         appendMessage('assistant', navHit.msg)
-        speak(navHit.msg)
+        speak(navHit.msg, speechLang)
         if (navTimerRef.current) window.clearTimeout(navTimerRef.current)
         navTimerRef.current = window.setTimeout(() => navigate(navHit.to), 1200)
         return
@@ -115,18 +123,18 @@ export function Assistant() {
       try {
         const res = await api.chatAssistant(clean, i18n.language)
         appendMessage('assistant', res.reply)
-        speak(res.reply)
+        speak(res.reply, speechLang)
       } catch (err) {
         const errMsg =
           err instanceof ApiError ? getApiErrorMessage(err, t) : t('assistant_ui.error_server')
         setErrorPrompt(clean)
         appendMessage('assistant', errMsg, true)
-        speak(errMsg)
+        speak(errMsg, speechLang)
       } finally {
         setLoading(false)
       }
     },
-    [appendMessage, i18n.language, navigate, speak, t],
+    [appendMessage, i18n.language, navigate, speak, speechLang, t],
   )
 
   useEffect(() => {
