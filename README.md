@@ -30,33 +30,35 @@ One platform, many tools: accessible by design, multilingual, and AI-powered.
 
 ### Six Core Tools
 
-1. **Accessible Place Finder (`/places`):** Map of wheelchair-friendly places with ramps, elevators, accessible parking, and a transparent accessibility score (0–100).
-2. **Accessible Washroom Finder (`/washrooms`):** Accessible washrooms with cleanliness ratings, verification badges, and distance sorting.
-3. **AI Assistant for Blind Users (`/assistant`):** Voice input, image description (`/describe-image`), OCR text reader (`/ocr`), and voice navigation commands.
-4. **Live Captions for Deaf Users (`/captions`):** Real-time speech-to-text in 4 languages with adjustable text size and `.txt` transcript download.
-5. **Government Schemes Finder (`/schemes`):** Directory of welfare schemes, eligibility checker (`/match`), plain-language AI explanations (`/simplify`), and official apply links.
-6. **SOS & Community Tools (`/report`, `/passport`, SOS):** Community barrier reporting with photo upload and 1-vote-per-user upvoting, Accessibility Passport with email OTP sign-in and saved emergency contacts, plus a floating 2-second hold SOS button with a 5-second cancel window that shares a live Google Maps link via WhatsApp and SMS.
+1. **Accessible Place Finder (`/places`):** Map of wheelchair-friendly places with ramps, elevators, accessible parking, transparent accessibility score (0–100), crowd verification, wrong-data reporting, and Simple words explanations.
+2. **Accessible Washroom Finder (`/washrooms`):** Accessible washrooms with cleanliness ratings, crowd verification badges, wrong-data reporting, and distance sorting.
+3. **AI Assistant for Blind Users (`/assistant`):** Voice input, image description (`/describe-image`), OCR text reader (`/ocr`), and voice navigation commands (`Alt+V`) across 7 languages with spoken `speechSynthesis` feedback, button fallbacks, and SOS confirmation guard.
+4. **Live Captions for Deaf Users (`/captions`):** Real-time speech-to-text in 7 languages with browser-support detection, clear unsupported-language alerts, adjustable text size, and `.txt` transcript download.
+5. **Government Schemes Finder (`/schemes`):** Directory of welfare schemes, eligibility checker (`/match`), cached **Simple words** AI toggle (`/simplify`), and official apply links always visible below the text.
+6. **SOS, Passport & Community Tools (`/report`, `/passport`, `/settings`, SOS):** Community barrier reporting with photo upload and 1-vote-per-user upvoting, 4-step Accessibility Passport onboarding with auto-applied display/caption preferences and delete controls, saved emergency contacts, plus a floating 2-second hold SOS button with a 5-second cancel window that shares a live Google Maps link via WhatsApp and SMS.
 
 ### Platform Capabilities
 
-- **Multilingual Support:** English, Hindi (हिन्दी), Telugu (తెలుగు), and Tamil (தமிழ்).
-- **Sensory-Friendly Mode:** Instant toggling for High Contrast (black/yellow), Large Text (125%), Reduced Motion, Dyslexia-friendly font, and Dark mode.
+- **Multilingual Support (7 Languages):** English (`en`), Hindi (हिन्दी), Telugu (తెలుగు), Tamil (தமிழ்), Kannada (ಕನ್ನಡ), Marathi (मराठी), and Bengali (বাংলা).
+- **Sensory-Friendly Mode:** Instant toggling for High Contrast (black/yellow), Large Text (125%) / Extra Large Text, Reduced Motion, Dyslexia-friendly font, and Dark mode.
+- **Installable Offline PWA:** Web manifest (`standalone`), `192×192`, `512×512`, and `maskable` icons, in-app install prompt, service worker app-shell & network-first catalog caching (`/api/places`, `/api/washrooms`, `/api/schemes`), offline banner, internet-required notices on AI tools, and `"New version available"` refresh prompt.
 - **Offline Fallback Data:** Pre-bundled mock datasets keep places, washrooms, schemes, and reports functional even when the backend is unreachable.
 
 ### Implementation Status
 
 | Feature | Status | Endpoint / Layer |
 | --- | --- | --- |
-| Place Finder | Implemented | `GET /api/places`, `GET /api/places/{id}` |
-| Washroom Finder | Implemented | `GET /api/washrooms` |
-| Blind Assistant | Implemented | `POST /api/assistant/chat`, `/describe-image`, `/ocr` + Web Speech |
-| Live Captions | Implemented | Browser Web Speech API + `.txt` export |
-| Multilingual | Implemented | `i18next` (`en`, `hi`, `te`, `ta`) |
-| Schemes Finder | Implemented | `GET /api/schemes`, `POST /api/schemes/match`, `/simplify` |
+| Place Finder & Crowd Verification | Implemented | `GET /api/places`, `/api/places/{id}`, `POST /verify`, `/report-wrong-data` |
+| Washroom Finder & Verification | Implemented | `GET /api/washrooms`, `POST /verify`, `/report-wrong-data` |
+| Blind Assistant & Voice Navigation | Implemented | `POST /api/assistant/chat`, `/describe-image`, `/ocr` + Web Speech (`Alt+V`) |
+| Live Captions | Implemented | Browser Web Speech API (7 languages + support check) + `.txt` export |
+| Multilingual | Implemented | `i18next` (`en`, `hi`, `te`, `ta`, `kn`, `mr`, `bn`) |
+| Schemes Finder & Simple Words | Implemented | `GET /api/schemes`, `POST /api/schemes/match`, `POST /api/simplify` |
 | Community Reporting | Implemented | `GET/POST /api/reports`, `POST /api/reports/{id}/upvote` (1-vote/user) |
-| Accessibility Passport | Implemented | `GET/PUT /api/passport`, `GET/POST/DELETE /api/contacts` |
+| Accessibility Passport & Settings | Implemented | `GET/PUT/DELETE /api/passport`, `GET/POST/DELETE /api/contacts` |
 | SOS | Implemented | `POST /api/sos` + SMS & WhatsApp direct share |
 | Sensory Mode | Implemented | `dark`, `high-contrast`, `large-text`, `reduce-motion`, `dyslexia` |
+| Installable Offline PWA | Implemented | `manifest.webmanifest`, `sw.js`, `OfflineBanner`, `SwUpdateBanner`, `InstallAppButton` |
 
 ---
 
