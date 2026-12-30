@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { api, ApiError, getApiErrorMessage, useDemoData, type PassportLanguage } from '../lib/api'
 import { getSpeechLangForPassport } from '../lib/passportSettings'
+import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { useSpeak } from '../hooks/useSpeak'
 import { VoiceButton } from '../components/VoiceButton'
@@ -37,6 +38,7 @@ export function Assistant() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const isDemo = useDemoData()
+  const isOnline = useOnlineStatus()
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const lastTranscriptRef = useRef<string>('')
@@ -119,6 +121,13 @@ export function Assistant() {
         return
       }
 
+      if (!isOnline) {
+        const offlineMsg = t('offline.ai_needs_internet')
+        appendMessage('assistant', offlineMsg, true)
+        speak(offlineMsg, speechLang)
+        return
+      }
+
       setLoading(true)
       try {
         const res = await api.chatAssistant(clean, i18n.language)
@@ -134,7 +143,7 @@ export function Assistant() {
         setLoading(false)
       }
     },
-    [appendMessage, i18n.language, navigate, speak, speechLang, t],
+    [appendMessage, i18n.language, isOnline, navigate, speak, speechLang, t],
   )
 
   useEffect(() => {
@@ -160,6 +169,12 @@ export function Assistant() {
         ? t('assistant.describe_scene')
         : t('assistant.read_document')
     appendMessage('user', `${taskLabel}: ${file.name}`)
+    if (!isOnline) {
+      const offlineMsg = t('offline.ai_needs_internet')
+      appendMessage('assistant', offlineMsg, true)
+      speak(offlineMsg, speechLang)
+      return
+    }
     setLoading(true)
     setErrorPrompt(null)
 

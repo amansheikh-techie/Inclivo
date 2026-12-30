@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ExternalLink, Loader2, Sparkles } from 'lucide-react'
+import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { api, getApiErrorMessage } from '../lib/api'
 import { getCachedSimpleText, setCachedSimpleText } from '../lib/simplifyCache'
 
@@ -20,6 +21,7 @@ export function SimpleWordsToggle({
   children,
 }: SimpleWordsToggleProps) {
   const { t, i18n } = useTranslation()
+  const isOnline = useOnlineStatus()
   const [isSimple, setIsSimple] = useState(false)
   const [loading, setLoading] = useState(false)
   const [simplified, setSimplified] = useState<string | null>(null)
@@ -45,6 +47,12 @@ export function SimpleWordsToggle({
       setSimplified(cached)
       setLoadedKey(currentKey)
       setIsSimple(true)
+      return
+    }
+
+    if (!isOnline) {
+      setErrorMessage(t('offline.ai_needs_internet'))
+      setIsSimple(false)
       return
     }
 

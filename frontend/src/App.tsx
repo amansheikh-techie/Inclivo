@@ -3,9 +3,11 @@ import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from './components/BottomNav'
 import { InstallAppButton } from './components/InstallAppButton'
+import { OfflineBanner } from './components/OfflineBanner'
 import { SensoryDrawer } from './components/SensoryDrawer'
 import { Sidebar } from './components/Sidebar'
 import { SOSButton } from './components/SOSButton'
+import { SwUpdateBanner } from './components/SwUpdateBanner'
 import { TopBar } from './components/TopBar'
 import { ColdStartBanner } from './components/ui'
 import { useSensoryMode, type SensoryMode } from './hooks/useSensoryMode'
@@ -151,6 +153,8 @@ export default function App() {
             className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-36 sm:px-6 lg:pb-24"
           >
             <ColdStartBanner />
+            <OfflineBanner />
+            <SwUpdateBanner />
             <InstallAppButton />
             <Suspense
               fallback={

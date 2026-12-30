@@ -473,5 +473,11 @@
     "install_aria": "Install Inclivo app prompt",
     "install_hint": "Install Inclivo on your device for faster, full-screen access.",
     "dismiss": "Dismiss install prompt"
+  },
+  "offline": {
+    "banner": "Offline: showing saved data",
+    "ai_needs_internet": "This AI feature needs an internet connection. Please reconnect and try again.",
+    "update_available": "New version available",
+    "update_refresh": "Refresh"
   }
 }
