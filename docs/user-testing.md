@@ -63,8 +63,23 @@ Fill in after completing the real sessions above:
 
 ## Automated and Browser QA Findings (Non-Human, Separate from P01–P03)
 
-> Note: These 3 items were observed directly during live browser checks (2026-12-22) and source inspection (2026-12-24). They are **not** human participant feedback; `P01`–`P03` above remain open pending real sessions.
+> Note: Human participant rows (`P01`–`P03`) remain blank because no real human sessions have been conducted yet; **zero human quotes or results were invented**. Below are the real checks and fixes completed via automated tests and live Chrome QA.
 
-1. **Floating SOS button overlap clearance (`App.tsx`) — Medium:** `<main>` used `lg:pb-10` while `SOSButton` sits fixed at `bottom-6` (`min-h-[52px]`), and mobile used `pb-24` against `bottom-20`. Updated `<main>` and `<footer>` to `pb-36 lg:pb-24` for clear scroll-bottom spacing.
-2. **Passport summary raw values vs effective overrides (`PassportSummaryCard.tsx`) — Medium:** Summary rendered raw `text_size`, `high_contrast`, and `captions_default` fields instead of the effective values applied when `vision` or `hearing` needs are active. Updated to read from `resolvePassportSettings`.
-3. **Missing `id`/`name` attributes on `/schemes` search & filter controls (`Schemes.tsx`) — Low:** DevTools flagged 3 form fields without `id`/`name` (`schemes-search`, `schemes-disability-filter`, `schemes-state-filter`). Added explicit `id` and `name` attributes.
+### Round 1 (2026-12-22 to 2026-12-24 — Phase 3 QA)
+
+1. **Floating SOS button overlap clearance (`App.tsx`) — Medium:** `<main>` used `lg:pb-10` while `SOSButton` sits fixed at `bottom-6` (`min-h-[52px]`), and mobile used `pb-24` against `bottom-20`. Updated `<main>` and `<footer>` to `pb-36 lg:pb-24` (`5c0260a`). Live verified: `21.7px` footer / `181.7px` last-card clearance on desktop, `13.3px` / `241.3px` on mobile.
+2. **Passport summary raw values vs effective overrides (`PassportSummaryCard.tsx`) — Medium:** Summary rendered raw `text_size`, `high_contrast`, and `captions_default` instead of the effective values applied for `vision`/`hearing` needs. Updated to read from `resolvePassportSettings` (`5c0260a`). Live verified on `/passport` and `/settings`.
+3. **Missing `id`/`name` attributes on `/schemes` search & filter controls (`Schemes.tsx`) — Low:** DevTools flagged 3 form fields without `id`/`name`. Added `schemes-search`, `schemes-disability-filter`, and `schemes-state-filter` (`5c0260a`). Live verified: `0` form-field issues on `/schemes`.
+
+### Round 2 Summary (2027-01-01 — Automated & Live Browser QA, Non-Human)
+
+**Themes Observed:**
+
+- **Core flows working live:** Accessibility Passport (save, effective overrides, delete), Simple words (`POST /api/simplify` `200`, official source links), Voice navigation (`Alt+V`, `speechSynthesis` feedback, mic-denied fallback buttons, SOS confirmation guard), 7 languages (`en`/`hi`/`te`/`ta`/`kn`/`mr`/`bn` with 100% key parity), PWA manifest/icons/`sw.js` caching + offline banner + AI offline notice, and Emergency Info Card (consent required, big-text offline view, `tel:` link, reload persistence, delete).
+- **Remaining small polish defects caught in browser DevTools:** Mobile TopBar overflow at `375x812` and missing `id`/`name` attributes on `/passport` and `/assistant`.
+
+**Fixes Applied from Round 2 QA:**
+
+1. **Mobile TopBar horizontal overflow (`TopBar.tsx`) — Medium:** At `375x812`, `/schemes` had `scrollWidth: 395` (`20px` overflow) because the brand text plus 4 icon controls exceeded `375px`. Hid the mobile brand wordmark below `sm` (keeping logo + `aria-label`) and tightened horizontal padding/gaps so controls fit cleanly on `375px` screens.
+2. **Missing `id`/`name` attributes on `/passport` (`Passport.tsx`, `PassportOnboarding.tsx`) — Low:** Added explicit `id`/`name` to email OTP input (`passport-auth-email`), Step 1 need checkboxes (`passport-need-*`), and Step 3 display checkboxes (`passport-high-contrast`, `passport-dyslexia-font`, `passport-captions-default`).
+3. **Missing `id`/`name` attributes on `/assistant` (`Assistant.tsx`) — Low:** Added explicit `id`/`name` to prompt input (`assistant-prompt-input`) and hidden image upload input (`assistant-image-upload`).
