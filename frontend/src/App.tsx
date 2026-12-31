@@ -23,6 +23,7 @@ import { Home } from './pages/Home'
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })))
 const Assistant = lazy(() => import('./pages/Assistant').then((m) => ({ default: m.Assistant })))
 const Captions = lazy(() => import('./pages/Captions').then((m) => ({ default: m.Captions })))
+const EmergencyCard = lazy(() => import('./pages/EmergencyCard').then((m) => ({ default: m.EmergencyCard })))
 const Passport = lazy(() => import('./pages/Passport').then((m) => ({ default: m.Passport })))
 const Places = lazy(() => import('./pages/Places').then((m) => ({ default: m.Places })))
 const Report = lazy(() => import('./pages/Report').then((m) => ({ default: m.Report })))
@@ -176,6 +177,7 @@ export default function App() {
                 <Route path="/schemes" element={<Schemes />} />
                 <Route path="/report" element={<Report />} />
                 <Route path="/passport" element={<Passport />} />
+                <Route path="/emergency-card" element={<EmergencyCard />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/about" element={<About />} />
               </Routes>

@@ -385,6 +385,15 @@ export interface EmergencyContact {
   phone: string
 }
 
+export interface EmergencyCardData {
+  user_id?: string
+  display_name: string
+  emergency_contact_name: string | null
+  emergency_contact_phone: string | null
+  notes: string | null
+  updated_at?: string | null
+}
+
 const normalizedPlacesFallback: Place[] = placesMock.map((p) => {
   const breakdown: string[] = []
   if (p.ramp) breakdown.push('Ramp (+30)')
@@ -605,6 +614,28 @@ export const api = {
 
   deletePassport: () =>
     fetchApi<{ deleted: boolean; user_id: string }>('/api/passport', { method: 'DELETE' }),
+
+  getEmergencyCard: () =>
+    fetchApi<EmergencyCardData>('/api/emergency-card', {}, {
+      display_name: '',
+      emergency_contact_name: null,
+      emergency_contact_phone: null,
+      notes: null,
+    }),
+
+  saveEmergencyCard: (data: EmergencyCardData) =>
+    fetchApi<EmergencyCardData>('/api/emergency-card', {
+      method: 'PUT',
+      body: JSON.stringify({
+        display_name: data.display_name.trim(),
+        emergency_contact_name: data.emergency_contact_name?.trim() || null,
+        emergency_contact_phone: data.emergency_contact_phone?.trim() || null,
+        notes: data.notes?.trim() || null,
+      }),
+    }),
+
+  deleteEmergencyCard: () =>
+    fetchApi<{ deleted: boolean; user_id: string }>('/api/emergency-card', { method: 'DELETE' }),
 
   getContacts: () =>
     fetchApi<EmergencyContact[]>('/api/contacts', {}),

@@ -7,6 +7,7 @@ MIGRATION_PATH = MIGRATIONS_DIR / "20261208000001_add_place_verification.sql"
 WRONG_DATA_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000001_add_wrong_data_reports.sql"
 WASHROOM_MIGRATION_PATH = MIGRATIONS_DIR / "20261214000002_add_washroom_verification.sql"
 PASSPORT_MIGRATION_PATH = MIGRATIONS_DIR / "20261218000001_add_passport_preferences.sql"
+EMERGENCY_CARD_MIGRATION_PATH = MIGRATIONS_DIR / "20270101000001_add_emergency_card.sql"
 
 
 def test_place_verification_migration_defines_columns_and_rls():
@@ -85,6 +86,26 @@ def test_passport_preferences_migration_defines_owner_only_rls():
     assert "'vision', 'hearing', 'mobility', 'cognitive'" in sql
     assert "diagnosis" not in sql
     assert "medical" not in sql
+    assert "enable row level security" in sql
+    assert "using (true)" not in sql
+    assert sql.count("auth.uid() = user_id") >= 4
+
+
+def test_emergency_card_migration_defines_owner_only_rls():
+    assert EMERGENCY_CARD_MIGRATION_PATH.is_file(), f"Missing migration file: {EMERGENCY_CARD_MIGRATION_PATH}"
+    sql = EMERGENCY_CARD_MIGRATION_PATH.read_text(encoding="utf-8").lower()
+
+    assert "create table if not exists public.emergency_cards" in sql
+    for col in (
+        "user_id uuid primary key references auth.users(id)",
+        "display_name text",
+        "emergency_contact_name text",
+        "emergency_contact_phone text",
+        "notes text",
+        "updated_at timestamptz",
+    ):
+        assert col in sql
+    assert "blood_group" not in sql
     assert "enable row level security" in sql
     assert "using (true)" not in sql
     assert sql.count("auth.uid() = user_id") >= 4

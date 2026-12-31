@@ -6,6 +6,7 @@ import {
   FileText,
   Flag,
   Home,
+  IdCard,
   Info,
   MapPin,
   Settings,
@@ -27,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/schemes', labelKey: 'nav.schemes', icon: FileText },
   { to: '/report', labelKey: 'nav.report', icon: Flag },
   { to: '/passport', labelKey: 'nav.passport', icon: Accessibility },
+  { to: '/emergency-card', labelKey: 'nav.emergency_card', icon: IdCard },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   { to: '/about', labelKey: 'nav.about', icon: Info },
 ]
