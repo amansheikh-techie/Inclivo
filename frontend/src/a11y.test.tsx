@@ -34,6 +34,7 @@ describe('Accessibility baseline fixes (P1-6)', () => {
     const langSelect = screen.getByLabelText(en.passport_ui.language_label)
     expect(langSelect).toBeInTheDocument()
     expect(langSelect.className).not.toContain('outline-none')
+    expect(screen.getByRole('link', { name: en.brand })).toBeInTheDocument()
   })
 
   it('renders a single unique region landmark for live captions', () => {

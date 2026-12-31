@@ -298,6 +298,8 @@ export function Assistant() {
         className="grid grid-cols-1 sm:grid-cols-2 gap-4"
       >
         <input
+          id="assistant-image-upload"
+          name="image"
           ref={fileInputRef}
           type="file"
           accept="image/*"
@@ -465,6 +467,8 @@ export function Assistant() {
 
         <form onSubmit={handleTextSubmit} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[var(--border)]">
           <input
+            id="assistant-prompt-input"
+            name="prompt"
             type="text"
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}

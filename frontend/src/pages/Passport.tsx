@@ -329,6 +329,8 @@ export function Passport() {
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
+                id="passport-auth-email"
+                name="email"
                 type="email"
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}

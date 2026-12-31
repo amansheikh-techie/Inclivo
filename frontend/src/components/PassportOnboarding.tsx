@@ -223,6 +223,9 @@ export function PassportOnboarding({
                     }`}
                   >
                     <input
+                      id={`passport-need-${id}`}
+                      name="passport-needs"
+                      value={id}
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleNeed(id)}
@@ -330,6 +333,8 @@ export function PassportOnboarding({
                 }`}
               >
                 <input
+                  id="passport-high-contrast"
+                  name="high_contrast"
                   type="checkbox"
                   checked={draft.high_contrast}
                   onChange={(e) =>
@@ -348,6 +353,8 @@ export function PassportOnboarding({
                 }`}
               >
                 <input
+                  id="passport-dyslexia-font"
+                  name="dyslexia_font"
                   type="checkbox"
                   checked={draft.dyslexia_font}
                   onChange={(e) =>
@@ -366,6 +373,8 @@ export function PassportOnboarding({
                 }`}
               >
                 <input
+                  id="passport-captions-default"
+                  name="captions_default"
                   type="checkbox"
                   checked={draft.captions_default}
                   onChange={(e) =>
